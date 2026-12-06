@@ -599,6 +599,110 @@
     html:not(.dark) #mainCockpit::after {
       background:linear-gradient(180deg,rgba(248,250,252,.76),rgba(241,245,249,.88));
     }
+
+    /* ===== Responsive: phone, tablet, iPad, laptop ===== */
+    html, body { width:100%; max-width:100%; overflow-x:clip; }
+    #mainCockpit, .app-shell, .app-shell > main, section, .glass-panel { min-width:0; max-width:100%; }
+    img, table, input, select, textarea, button { max-width:100%; }
+    @media (max-width:1180px) {
+      .app-shell { grid-template-columns:232px minmax(0,1fr); gap:18px; padding-inline:16px; }
+    }
+    @media (max-width:1023px) {
+      .app-shell { grid-template-columns:minmax(0,1fr); gap:14px; padding:14px 14px 28px; }
+      .app-sidebar { top:72px; }
+      main form.grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+      main form.grid > div { grid-column:auto !important; min-width:0; }
+      main form.grid > div:last-child { grid-column:1 / -1 !important; }
+    }
+    @media (max-width:820px) {
+      header.glass-panel > div { height:64px !important; padding-inline:12px !important; gap:8px; }
+      header h1 { font-size:17px !important; white-space:nowrap; }
+      header p, header h1 + span { display:none !important; }
+      header .w-12 { width:40px !important; height:40px !important; flex:0 0 40px; }
+      header button { min-width:40px; min-height:40px; }
+      #notificationsDrawer { position:fixed !important; top:70px; inset-inline:12px; width:auto !important; max-height:calc(100dvh - 84px); overflow:auto; }
+      .app-sidebar { top:70px; padding:8px; border-radius:18px; }
+      .app-sidebar .nav-tab-btn { min-height:46px; padding:8px 10px !important; font-size:12px !important; }
+      .app-sidebar .nav-tab-btn i { width:30px; height:30px; flex-basis:30px; }
+      main section { space-y:0; }
+      main section > * + * { margin-top:14px !important; }
+      main section .glass-panel { padding:16px !important; border-radius:18px; }
+      main section > .grid:first-child { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+      main section > .grid:first-child .glass-panel { padding:14px !important; }
+      main section > .grid:first-child [id^="kpi"], main section > .grid:first-child [id^="stat"] { font-size:22px !important; overflow-wrap:anywhere; }
+      input, select, textarea { font-size:16px !important; min-height:44px; }
+      button { min-height:40px; }
+      .overflow-x-auto { overflow:visible !important; border:0 !important; }
+      table, thead, tbody, tr, td { display:block; width:100%; }
+      thead { display:none !important; }
+      tbody tr {
+        margin-bottom:12px; padding:8px 12px;
+        border:1px solid rgba(148,163,184,.22) !important;
+        border-radius:16px;
+        background:rgba(15,23,42,.55);
+      }
+      html:not(.dark) tbody tr { background:#fff; }
+      tbody td {
+        display:flex !important; align-items:center; justify-content:space-between;
+        gap:14px; padding:9px 2px !important; text-align:left; flex-wrap:wrap;
+        border-bottom:1px solid rgba(148,163,184,.16) !important;
+        overflow-wrap:anywhere;
+      }
+      tbody td:last-child { border-bottom:0 !important; }
+      tbody td::before {
+        content:attr(data-label); flex:0 0 34%;
+        text-align:right; font-size:11px; font-weight:900; color:#94a3b8;
+      }
+      html:not(.dark) tbody td::before { color:#475569; }
+      tbody td[colspan]::before { display:none; }
+      tbody td[colspan] { justify-content:center; text-align:center; }
+      tbody td > div { min-width:0; }
+      [id$="Modal"] { padding:10px !important; }
+      [id$="Modal"] > .glass-panel {
+        width:calc(100vw - 20px) !important; max-width:calc(100vw - 20px) !important;
+        max-height:calc(100dvh - 20px) !important; overflow-y:auto !important;
+        padding:18px !important; border-radius:20px !important;
+      }
+      #toastNotificationStack { left:12px !important; right:12px; top:12px !important; width:auto !important; max-width:none !important; }
+    }
+    @media (max-width:640px) {
+      .app-shell { padding:10px 10px 24px; gap:10px; }
+      main form.grid { grid-template-columns:minmax(0,1fr) !important; }
+      main section .glass-panel { padding:14px !important; }
+      main h2, main h3 { font-size:15px !important; }
+      .app-sidebar .nav-tab-btn span { white-space:nowrap; }
+      tbody td { align-items:flex-start; }
+      tbody td::before { flex-basis:32%; }
+    }
+    @media (max-width:420px) {
+      header h1 { font-size:15px !important; }
+      header .flex.items-center.gap-3 { gap:6px !important; }
+      main section > .grid:first-child { grid-template-columns:minmax(0,1fr) !important; }
+      tbody td { flex-direction:column; gap:3px; text-align:right; }
+      tbody td::before { flex-basis:auto; }
+    }
+
+    #notificationsDrawer {
+      position:fixed !important;
+      top:88px !important;
+      left:16px !important;
+      right:auto !important;
+      width:min(420px, calc(100vw - 32px)) !important;
+      max-height:calc(100dvh - 104px) !important;
+      overflow-y:auto !important;
+      z-index:2147482000 !important;
+      margin:0 !important;
+    }
+    #urgentAlertsList { max-height:none !important; overflow:visible !important; }
+    @media (max-width:820px) {
+      #notificationsDrawer {
+        top:72px !important;
+        left:12px !important;
+        right:12px !important;
+        width:auto !important;
+        max-height:calc(100dvh - 84px) !important;
+      }
+    }
   </style>
 </head>
 
@@ -989,6 +1093,35 @@
     </div>
   </div>
 
+
+  <div id="bikeEditModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[760] flex items-center justify-center p-4">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-cyan-500/30 shadow-2xl relative max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2 text-cyan-300 font-black text-base">
+          <i class="fa-solid fa-motorcycle"></i><span>تعديل بيانات الموتوسيكل</span>
+        </div>
+        <button type="button" onclick="closeEditBikeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleBikeUpdate(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <input type="hidden" id="editBikeId" />
+        <div><label class="block font-bold text-slate-200 mb-1">الماركة</label><input required id="editBikeBrand" type="text" placeholder="الماركة" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">الموديل</label><input required id="editBikeModel" type="text" placeholder="الموديل" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">رقم الشاسيه / السيريال</label><input id="editBikeSerial" type="text" placeholder="رقم الشاسيه" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">رقم الموتور</label><input id="editBikeMotorNumber" type="text" placeholder="رقم الموتور" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">سنة الصنع</label><input id="editBikeYear" type="number" min="1900" max="2100" placeholder="سنة الصنع" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">اللون</label><input id="editBikeColor" type="text" placeholder="اللون" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">مكان الشراء / المقر</label><input id="editBikeStoreLocation" type="text" placeholder="مكان الشراء" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">السعر</label><input id="editBikePrice" type="number" min="0" step="any" placeholder="السعر" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">اسم المشتري</label><input id="editBikeBuyer" type="text" placeholder="اسم المشتري" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
+        <div><label class="block font-bold text-slate-200 mb-1">رقم تليفون المشتري</label><input id="editBikeBuyerPhone" type="tel" placeholder="رقم التليفون" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" /></div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditBikeModal()" class="btn-close-modal px-4 py-2.5 rounded-xl text-xs">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white text-xs">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- AUTH SCREEN -->
   <div id="authScreen" class="fixed inset-0 bg-[#030712]/98 backdrop-blur-2xl z-[1000] flex items-center justify-center p-4 overflow-y-auto">
     <div class="relative max-w-md w-full my-auto">
@@ -1219,12 +1352,12 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-200 mb-1.5">رقم الشاسيه</label>
-              <input required id="bikeSerial" type="text" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono tracking-wider" />
+              <input id="bikeSerial" type="text" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono tracking-wider" />
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-200 mb-1.5">رقم الموتور</label>
-              <input required id="bikeMotorNumber" type="text" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono tracking-wider" />
+              <input id="bikeMotorNumber" type="text" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono tracking-wider" />
             </div>
 
             <div>
@@ -1814,6 +1947,9 @@
           case 'update_bike':
             await requireNoError(supabaseClient.from('bikes').update(p.fields).eq('id', p.id));
             break;
+          case 'update_sale':
+            await requireNoError(supabaseClient.from('sales').update(p.fields).eq('id', p.id));
+            break;
           case 'create_sale':
             await requireNoError(supabaseClient.rpc('create_sale', p.args));
             break;
@@ -1988,7 +2124,8 @@
           id: bike.id,
           brand: bike.brand,
           model: bike.model,
-          serial: bike.chassis_number,
+          serial: bike.chassis_number || '',
+          installmentContractId: bike.installment_contract_id || null,
           motorNumber: bike.motor_number || '',
           manufactureYear: bike.manufacture_year ? String(bike.manufacture_year) : '',
           color: bike.color || '',
@@ -2191,7 +2328,7 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      for (const closeFn of [closeSaleModal, closeCustomerProfileModal, closeCustomerEditModal, closeCustomPayModal, closeAppPromptModal]) {
+      for (const closeFn of [closeSaleModal, closeEditBikeModal, closeCustomerProfileModal, closeCustomerEditModal, closeCustomPayModal, closeAppPromptModal]) {
         try { closeFn(); } catch (_) {}
       }
       document.getElementById('notificationsDrawer')?.classList.add('hidden');
@@ -2683,6 +2820,21 @@
         updateSyncStatus();
       }, true, 'خروج');
     }
+
+    function labelResponsiveTables() {
+      document.querySelectorAll('table').forEach((table) => {
+        const labels = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+        table.querySelectorAll('tbody tr').forEach((row) => {
+          Array.from(row.children).forEach((cell, index) => {
+            if (labels[index]) cell.setAttribute('data-label', labels[index]);
+          });
+        });
+      });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      labelResponsiveTables();
+      new MutationObserver((mutations) => { if (mutations.some((m) => Array.from(m.addedNodes).some((n) => n.nodeType === 1 && (n.matches?.('tr,td,table') || n.querySelector?.('tr,td,table'))))) labelResponsiveTables(); }).observe(document.body, { childList:true, subtree:true });
+    });
     function startLiveClock() {
       const clockElement = document.getElementById('egyptLiveClock');
       const update = () => {
@@ -2722,8 +2874,8 @@
       const storeLocation = document.getElementById('bikeStoreLocation').value.trim();
       const price = parseFloat(document.getElementById('bikePrice').value) || 0;
 
-      if (!brand || !model || serial.length < 3 || !(price > 0)) return validationError('أدخل الماركة والموديل ورقم شاسيه صحيحًا وسعرًا أكبر من صفر.');
-      if (store.data.bikes.some((b) => b.serial.toLowerCase() === serial.toLowerCase())) {
+      if (!brand || !model || (serial && serial.length < 3) || !(price >= 0)) return validationError('أدخل الماركة والموديل، ورقم الشاسيه إن وجد، وسعرًا صحيحًا.');
+      if (store.data.bikes.some((b) => (b.serial || '').toLowerCase() === serial.toLowerCase())) {
         notifyCloud('خطأ في الإدخال', `رقم الشاسيه ${serial} مسجل مسبقًا في المخزون!`, 'error');
         return;
       }
@@ -2733,7 +2885,7 @@
         id,
         brand,
         model,
-        chassis_number: serial,
+        chassis_number: serial || null,
         motor_number: motorNumber || '',
         manufacture_year: 2026,
         color: color || 'قياسي',
@@ -2753,11 +2905,97 @@
             const result = await queueCloudOperation('insert_bike', { row, clientMutationId: id });
       reportCloudResult(result, 'تمت إضافة الموتوسيكل', `تم إدراج ${brand} ${model} برقم شاسيه ${serial} في المخزون.`);
     }
+
+    function openEditBikeModal(bikeId) {
+      const bike = store.data.bikes.find((b) => b.id === bikeId);
+      if (!bike) return;
+      document.getElementById('editBikeId').value = bike.id;
+      document.getElementById('editBikeBrand').value = bike.brand || '';
+      document.getElementById('editBikeModel').value = bike.model || '';
+      document.getElementById('editBikeSerial').value = bike.serial || '';
+      document.getElementById('editBikeMotorNumber').value = bike.motorNumber || '';
+      document.getElementById('editBikeYear').value = bike.manufactureYear || '';
+      document.getElementById('editBikeColor').value = bike.color || '';
+      document.getElementById('editBikeStoreLocation').value = bike.storeLocation || '';
+      document.getElementById('editBikePrice').value = bike.price ?? '';
+      document.getElementById('editBikeBuyer').value = bike.buyer || '';
+      document.getElementById('editBikeBuyerPhone').value = bike.buyerPhone || '';
+      const sold = bike.status === 'SOLD';
+      document.getElementById('editBikeBuyer').disabled = !sold;
+      document.getElementById('editBikeBuyerPhone').disabled = !sold;
+      document.getElementById('bikeEditModal').classList.remove('hidden');
+    }
+    function closeEditBikeModal() {
+      document.getElementById('bikeEditModal').classList.add('hidden');
+    }
+    async function handleBikeUpdate(event) {
+      event.preventDefault();
+      const bikeId = document.getElementById('editBikeId').value;
+      const bike = store.data.bikes.find((b) => b.id === bikeId);
+      if (!bike) return;
+      const brand = document.getElementById('editBikeBrand').value.trim();
+      const model = document.getElementById('editBikeModel').value.trim();
+      const serial = document.getElementById('editBikeSerial').value.trim();
+      const motorNumber = document.getElementById('editBikeMotorNumber').value.trim();
+      const manufactureYear = document.getElementById('editBikeYear').value.trim();
+      const color = document.getElementById('editBikeColor').value.trim();
+      const storeLocation = document.getElementById('editBikeStoreLocation').value.trim();
+      const price = parseFloat(document.getElementById('editBikePrice').value) || 0;
+      const buyer = document.getElementById('editBikeBuyer').value.trim();
+      const buyerPhone = document.getElementById('editBikeBuyerPhone').value.trim();
+      if (!brand || !model || (serial && serial.length < 3) || price < 0) return validationError('راجع الماركة والموديل ورقم الشاسيه والسعر.');
+      if (serial && store.data.bikes.some((b) => b.id !== bikeId && (b.serial || '').toLowerCase() === serial.toLowerCase())) {
+        notifyCloud('رقم شاسيه مكرر', 'رقم الشاسيه ده مسجل لموتوسيكل تاني في المخزن.', 'error');
+        return;
+      }
+      Object.assign(bike, { brand, model, serial, motorNumber, manufactureYear, color, storeLocation, price, listPrice: price, buyer, buyerPhone });
+      const customer = bike.installmentContractId
+        ? store.data.customers.find((c) => c.id === bike.installmentContractId)
+        : null;
+      if (customer) {
+        customer.name = buyer || customer.name;
+        customer.phone = buyerPhone || customer.phone;
+        customer.bikeType = color ? `${brand} ${model} / ${color}` : `${brand} ${model}`;
+      }
+      persistStore();
+      closeEditBikeModal();
+      renderBikesInventory();
+      renderBuyersTable();
+      renderCustomersTable();
+      const result = await queueCloudOperation('update_bike', {
+        id: bikeId,
+        fields: {
+          brand, model,
+          chassis_number: serial || null,
+          motor_number: motorNumber || '',
+          manufacture_year: parseInt(manufactureYear, 10) || 2026,
+          color: color || '',
+          store_location: storeLocation || '',
+          list_price: price
+        },
+        clientMutationId: newId()
+      });
+      if (bike.saleId && bike.status === 'SOLD') {
+        await queueCloudOperation('update_sale', {
+          id: bike.saleId,
+          fields: { buyer_name: buyer, buyer_phone: buyerPhone, sale_price: price },
+          clientMutationId: newId()
+        });
+      }
+      if (customer) {
+        await queueCloudOperation('update_contract', {
+          id: customer.id,
+          fields: { customer_name: customer.name, phone: customer.phone, bike_type: customer.bikeType },
+          clientMutationId: newId()
+        });
+      }
+      reportCloudResult(result, 'تم تعديل الموتوسيكل', `تم حفظ بيانات ${brand} ${model}.`);
+    }
     function openSaleModal(bikeId) {
       const bike = store.data.bikes.find(b => b.id === bikeId);
       if (!bike) return;
       document.getElementById('modalBikeId').value = bike.id;
-      document.getElementById('modalBikeDetails').textContent = `${bike.brand} - ${bike.model} | شاسيه: ${bike.serial} | مقر الشراء: ${bike.storeLocation || 'المعرض الرئيسي'}`;
+      document.getElementById('modalBikeDetails').textContent = `${bike.brand} - ${bike.model} | شاسيه: ${bike.serial || 'غير مسجل'} | مقر الشراء: ${bike.storeLocation || 'المعرض الرئيسي'}`;
       document.getElementById('modalSalePrice').value = bike.price;
       document.getElementById('modalSerial').value = bike.serial || '';
       document.getElementById('modalMotorNumber').value = bike.motorNumber || '';
@@ -2865,7 +3103,7 @@
       }
       showAppConfirm(
         'حذف الموتوسيكل',
-        `هل أنت متأكد من حذف ${bike.brand} ${bike.model} (شاسيه: ${bike.serial})؟ سيتم إخفاؤه من النظام مع الاحتفاظ بسجل التدقيق.`,
+        `هل أنت متأكد من حذف ${bike.brand} ${bike.model} (شاسيه: ${bike.serial || 'غير مسجل'})؟ سيتم إخفاؤه من النظام مع الاحتفاظ بسجل التدقيق.`,
         async () => {
           store.data.bikes = store.data.bikes.filter((b) => b.id !== bikeId);
           persistStore();
@@ -2886,7 +3124,7 @@
       const statusFilter = document.getElementById('bikeStatusFilter').value;
 
       const filtered = store.data.bikes.filter(b => {
-        const matchSearch = b.model.toLowerCase().includes(search) || b.serial.toLowerCase().includes(search) || b.brand.toLowerCase().includes(search) || (b.storeLocation || '').toLowerCase().includes(search);
+        const matchSearch = b.model.toLowerCase().includes(search) || (b.serial || '').toLowerCase().includes(search) || b.brand.toLowerCase().includes(search) || (b.storeLocation || '').toLowerCase().includes(search);
         const matchBrand = brandFilter === 'ALL' || b.brand === brandFilter;
         const matchStatus = statusFilter === 'ALL' || b.status === statusFilter;
         return matchSearch && matchBrand && matchStatus;
@@ -2921,7 +3159,7 @@
             <div class="font-bold text-white">${escapeHtml(b.model)}</div>
             <div class="text-[11px] text-slate-300 font-semibold">${escapeHtml(b.brand)}</div>
           </td>
-          <td class="p-3.5 font-mono text-cyan-300 font-semibold tracking-wider">${escapeHtml(b.serial)}</td>
+          <td class="p-3.5 font-mono text-cyan-300 font-semibold tracking-wider">${escapeHtml(b.serial || 'غير مسجل')}</td>
           <td class="p-3.5 font-mono text-slate-200 text-xs tracking-wider">${escapeHtml(b.motorNumber || '—')}</td>
           <td class="p-3.5 text-slate-300 text-xs font-semibold">${escapeHtml(b.color || '—')}</td>
           <td class="p-3.5 text-xs text-amber-300 font-bold"><i class="fa-solid fa-location-dot text-[10px]"></i> ${escapeHtml(b.storeLocation || 'المعرض الرئيسي')}</td>
@@ -2936,6 +3174,7 @@
                   <i class="fa-solid fa-rotate-left"></i> إرجاع
                  </button>`
             }
+            <button onclick="openEditBikeModal('${b.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-600/30 flex items-center gap-1 transition"><i class="fa-solid fa-pen-to-square"></i> تعديل</button>
             <button onclick="removeBike('${b.id}')" class="text-slate-400 hover:text-rose-400 p-1.5 rounded-lg transition">
               <i class="fa-solid fa-trash-can"></i>
             </button>
@@ -2989,7 +3228,7 @@
             <div class="font-bold text-cyan-300 text-xs">${escapeHtml(b.brand)} - ${escapeHtml(b.model)}</div>
             <div class="text-[11px] text-slate-300 font-semibold font-mono">موتور: ${escapeHtml(b.motorNumber || '—')} | موديل: ${escapeHtml(b.manufactureYear || '2026')}</div>
           </td>
-          <td class="p-3.5 font-mono text-white text-xs font-bold tracking-wider">${escapeHtml(b.serial)}</td>
+          <td class="p-3.5 font-mono text-white text-xs font-bold tracking-wider">${escapeHtml(b.serial || 'غير مسجل')}</td>
           <td class="p-3.5 font-black text-emerald-400 font-mono text-sm">${b.price.toLocaleString()} ج.م</td>
           <td class="p-3.5 text-xs text-cyan-400 font-bold">${escapeHtml(b.paymentMethod || 'كاش')}</td>
           <td class="p-3.5 text-xs text-slate-300 font-semibold font-mono">${escapeHtml(b.soldAt || b.addedAt)}</td>
@@ -3066,7 +3305,7 @@
             <tr><td class="label-td">نوع المركبة</td><td class="value-td">موتوسيكل</td></tr>
             <tr><td class="label-td">الماركة / الطراز</td><td class="value-td">${escapeHtml(b.brand)} - ${escapeHtml(b.model)}</td></tr>
             <tr><td class="label-td">سنة الصنع</td><td class="value-td" style="font-family: monospace;">${escapeHtml(b.manufactureYear || '2026')}</td></tr>
-            <tr><td class="label-td">رقم الشاسيه</td><td class="value-td" style="font-family: monospace; font-weight: 900; font-size: 14px;">${escapeHtml(b.serial)}</td></tr>
+            <tr><td class="label-td">رقم الشاسيه</td><td class="value-td" style="font-family: monospace; font-weight: 900; font-size: 14px;">${escapeHtml(b.serial || 'غير مسجل')}</td></tr>
             <tr><td class="label-td">رقم الموتور</td><td class="value-td" style="font-family: monospace; font-weight: 900; font-size: 14px;">${escapeHtml(b.motorNumber || '—')}</td></tr>
             <tr><td class="label-td">اللون</td><td class="value-td">${escapeHtml(b.color || 'قياسي')}</td></tr>
           </table>
