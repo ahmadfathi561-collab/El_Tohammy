@@ -1122,6 +1122,46 @@
     </div>
   </div>
 
+
+  <div id="accountSettingsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[780] flex items-center justify-center p-4">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-6 border border-emerald-500/30 shadow-2xl relative max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2 text-emerald-300 font-black text-base">
+          <i class="fa-solid fa-user-gear"></i><span>الإعدادات</span>
+        </div>
+        <button type="button" onclick="closeAccountSettingsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleAccountSettingsUpdate(event)" class="space-y-3 text-xs" autocomplete="off">
+        <div>
+          <label class="block font-bold text-slate-200 mb-1">البريد الإلكتروني الحالي</label>
+          <input id="accountCurrentEmail" type="email" readonly class="w-full bg-slate-900/70 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-200 mb-1">البريد الإلكتروني الجديد</label>
+          <input id="accountNewEmail" type="email" placeholder="البريد الإلكتروني الجديد" autocomplete="off" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <p class="text-[11px] text-slate-400 mt-1">سيبها فاضية لو مش عايز تغيّر الإيميل. تغيير الإيميل بيحتاج تأكيد من رسالة هتوصلك.</p>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-200 mb-1">كلمة السر الحالية</label>
+          <input required id="accountCurrentPassword" type="password" placeholder="كلمة السر الحالية" autocomplete="current-password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-200 mb-1">كلمة السر الجديدة</label>
+          <input id="accountNewPassword" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <p class="text-[11px] text-slate-400 mt-1">سيبها فاضية لو مش عايز تغيّر كلمة السر. الحد الأدنى 8 حروف أو أرقام.</p>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-200 mb-1">تأكيد كلمة السر الجديدة</label>
+          <input id="accountConfirmPassword" type="password" placeholder="تأكيد كلمة السر الجديدة" autocomplete="new-password" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAccountSettingsModal()" class="btn-close-modal px-4 py-2.5 rounded-xl text-xs">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white text-xs">حفظ التغييرات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- AUTH SCREEN -->
   <div id="authScreen" class="fixed inset-0 bg-[#030712]/98 backdrop-blur-2xl z-[1000] flex items-center justify-center p-4 overflow-y-auto">
     <div class="relative max-w-md w-full my-auto">
@@ -1274,6 +1314,11 @@
           <i class="fa-solid fa-handshake-angle text-sm"></i>
           <span>السلفيات والمسودات</span>
         </button>
+        <button onclick="openAccountSettingsModal()" class="nav-tab-btn py-3 px-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition text-slate-300 hover:text-white">
+          <i class="fa-solid fa-user-gear text-sm"></i>
+          <span>الإعدادات</span>
+        </button>
+
       </div>
     </aside>
 
@@ -2328,7 +2373,7 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      for (const closeFn of [closeSaleModal, closeEditBikeModal, closeCustomerProfileModal, closeCustomerEditModal, closeCustomPayModal, closeAppPromptModal]) {
+      for (const closeFn of [closeSaleModal, closeEditBikeModal, closeAccountSettingsModal, closeCustomerProfileModal, closeCustomerEditModal, closeCustomPayModal, closeAppPromptModal]) {
         try { closeFn(); } catch (_) {}
       }
       document.getElementById('notificationsDrawer')?.classList.add('hidden');
@@ -2718,7 +2763,7 @@
       currentUser = user;
       const { data: profile, error } = await supabaseClient
         .from('staff_profiles')
-        .select('user_id, display_name, role, is_active')
+        .select('user_id, email, display_name, role, is_active')
         .eq('user_id', user.id)
         .maybeSingle();
       if (error) {
@@ -2734,6 +2779,9 @@
         return false;
       }
       currentProfile = profile;
+      if (profile.email && user.email && profile.email.toLowerCase() !== user.email.toLowerCase() && ['owner','admin'].includes(profile.role)) {
+        supabaseClient.from('staff_profiles').update({ email: user.email }).eq('user_id', user.id).then(() => {});
+      }
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('mainCockpit').classList.remove('hidden');
       document.getElementById('mainCockpit').classList.add('flex');
@@ -2821,6 +2869,61 @@
       }, true, 'خروج');
     }
 
+
+    function openAccountSettingsModal() {
+      if (!currentUser) return;
+      document.getElementById('accountCurrentEmail').value = currentUser.email || '';
+      document.getElementById('accountNewEmail').value = '';
+      document.getElementById('accountCurrentPassword').value = '';
+      document.getElementById('accountNewPassword').value = '';
+      document.getElementById('accountConfirmPassword').value = '';
+      document.getElementById('accountSettingsModal').classList.remove('hidden');
+    }
+    function closeAccountSettingsModal() {
+      document.getElementById('accountSettingsModal').classList.add('hidden');
+    }
+    async function handleAccountSettingsUpdate(event) {
+      event.preventDefault();
+      if (!supabaseClient || !currentUser) return;
+      const currentEmail = currentUser.email || '';
+      const newEmail = document.getElementById('accountNewEmail').value.trim().toLowerCase();
+      const currentPassword = document.getElementById('accountCurrentPassword').value;
+      const newPassword = document.getElementById('accountNewPassword').value;
+      const confirmPassword = document.getElementById('accountConfirmPassword').value;
+      const emailChanged = Boolean(newEmail && newEmail !== currentEmail.toLowerCase());
+      if (!emailChanged && !newPassword) return validationError('اكتب إيميل جديد أو كلمة سر جديدة الأول.');
+      if (newEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) return validationError('اكتب بريدًا إلكترونيًا صحيحًا.');
+      if (newPassword && newPassword.length < 8) return validationError('كلمة السر الجديدة لازم تكون 8 حروف أو أرقام على الأقل.');
+      if (newPassword !== confirmPassword) return validationError('تأكيد كلمة السر الجديدة مش مطابق.');
+      if (!currentPassword) return validationError('اكتب كلمة السر الحالية للتأكيد.');
+      try {
+        const { error: verifyError } = await supabaseClient.auth.signInWithPassword({
+          email: currentEmail,
+          password: currentPassword
+        });
+        if (verifyError) throw new Error('كلمة السر الحالية غير صحيحة.');
+        const messages = [];
+        if (newPassword) {
+          const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+          if (error) throw error;
+          messages.push('تم تغيير كلمة السر بنجاح.');
+        }
+        if (emailChanged) {
+          const { data, error } = await supabaseClient.auth.updateUser({ email: newEmail });
+          if (error) throw error;
+          if (data.user?.email === newEmail) {
+            currentUser = data.user;
+            messages.push('تم تغيير البريد الإلكتروني بنجاح.');
+          } else {
+            messages.push('تم إرسال رسالة تأكيد تغيير البريد الإلكتروني. افتح الرسالة واضغط رابط التأكيد، وبعدها سجّل دخول بالإيميل الجديد.');
+          }
+        }
+        closeAccountSettingsModal();
+        notifyCloud('تم تحديث الحساب', messages.join(' '), 'success');
+      } catch (error) {
+        notifyCloud('تعذر تحديث الحساب', error.message || 'حدث خطأ أثناء تحديث الحساب.', 'error');
+      }
+    }
     function labelResponsiveTables() {
       document.querySelectorAll('table').forEach((table) => {
         const labels = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
