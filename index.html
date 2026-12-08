@@ -1112,7 +1112,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-200 mb-1">القسط الشهري (ج.م)</label>
-            <input required id="editCustMonthly" type="number" min="0.01" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+            <input required readonly id="editCustMonthly" type="number" min="0.01" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
           </div>
           <div>
             <label class="block font-bold text-slate-200 mb-1">المدة</label>
@@ -1633,7 +1633,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-200 mb-1.5">القسط الشهري (ج.م)</label>
-              <input required id="custMonthly" type="number" min="0.01" step="any" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+              <input required readonly id="custMonthly" type="number" min="0.01" step="any" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
             </div>
 
             <div class="lg:col-span-2">
@@ -3523,6 +3523,27 @@
         : 0;
       return { financedAmount, monthlyAmount };
     }
+
+    function getInstallmentCounts(customer) {
+      const schedule = Array.isArray(customer.scheduleDates) ? customer.scheduleDates : [];
+      const totalCount = schedule.length || Math.max(1, Number(customer.durationMonths) || 1);
+      let paidCount;
+      if (schedule.length) {
+        paidCount = schedule.filter((entry) => entry.paid).length;
+      } else if (customer.remainingAmount <= 0) {
+        paidCount = totalCount;
+      } else {
+        const paidAmount = Math.max((Number(customer.totalAmount) || 0) - (Number(customer.remainingAmount) || 0), 0);
+        const monthlyAmount = Number(customer.monthlyAmount) || 0;
+        paidCount = monthlyAmount > 0
+          ? Math.min(totalCount, Math.floor((paidAmount + 0.005) / monthlyAmount))
+          : 0;
+      }
+      const remainingCount = customer.remainingAmount <= 0
+        ? 0
+        : Math.max(totalCount - paidCount, 0);
+      return { totalCount, paidCount, remainingCount };
+    }
     function autoSuggestMonthly() {
       const grossTotal = parseFloat(document.getElementById('custTotal').value) || 0;
       const downPayment = parseFloat(document.getElementById('custDownPayment').value) || 0;
@@ -3604,9 +3625,7 @@
       document.getElementById('profPaidAmount').innerText = `${paidTotal.toLocaleString()} ج.م`;
       document.getElementById('profRemainingAmount').innerText = `${cust.remainingAmount.toLocaleString()} ج.م`;
 
-      const totalCount = Math.max(cust.durationMonths || 1, Math.ceil(cust.totalAmount / cust.monthlyAmount));
-      const paidCount = cust.history.length;
-      const remainingCount = Math.max(0, Math.ceil(cust.remainingAmount / cust.monthlyAmount));
+      const { totalCount, paidCount, remainingCount } = getInstallmentCounts(cust);
 
       document.getElementById('profTotalInstallmentsCount').innerText = totalCount;
       document.getElementById('profPaidInstallmentsCount').innerText = paidCount;
@@ -3671,14 +3690,14 @@
         let tempRem = cust.remainingAmount;
         let count = 1;
 
-        while (tempRem > 0 && count <= 24) {
-          const chunk = Math.min(cust.monthlyAmount, tempRem);
+        while (tempRem > 0 && count <= remainingCount) {
+          const chunk = count === remainingCount ? tempRem : Math.min(cust.monthlyAmount, tempRem);
           const dateStr = loopDate.toISOString().split('T')[0];
 
           const item = document.createElement('div');
           item.className = 'p-2 rounded-xl bg-slate-950/70 border border-white/5 flex items-center justify-between text-slate-100 font-bold';
           item.innerHTML = `
-            <span>قسط رقم ${cust.history.length + count}:</span>
+            <span>قسط رقم ${paidCount + count}:</span>
             <span class="font-bold text-amber-300 font-mono">${chunk.toLocaleString()} ج.م</span>
             <span class="text-slate-200 font-mono">${dateStr}</span>
           `;
@@ -4012,9 +4031,7 @@
           else if (diff <= 2) dueClass = "text-amber-400 font-bold";
         }
 
-        const totalCount = Math.max(c.durationMonths || 1, Math.ceil(c.totalAmount / c.monthlyAmount));
-        const paidCount = c.history.length;
-        const remainingCount = Math.max(0, Math.ceil(c.remainingAmount / c.monthlyAmount));
+        const { totalCount, paidCount, remainingCount } = getInstallmentCounts(c);
 
         tr.innerHTML = `
           <td class="p-3.5">
