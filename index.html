@@ -4461,34 +4461,61 @@
       reminders.sort((a, b) => a.diff - b.diff);
 
       const badge = document.getElementById('urgentBadgeCount');
+      const overdueReminders = reminders.filter((reminder) => reminder.diff < 0);
+      const upcomingReminders = reminders.filter((reminder) => reminder.diff >= 0 && reminder.diff <= 2);
+
       if (reminders.length > 0) {
         badge.innerText = reminders.length;
         badge.classList.remove('hidden');
-
-        reminders.forEach(r => {
-          const item = document.createElement('div');
-          item.className = `notification-item ${r.urgent ? 'notification-urgent' : 'notification-soon'} p-3 rounded-2xl border cursor-pointer transition ${r.urgent ? 'bg-rose-950/40 border-rose-500/40 text-rose-200' : 'bg-amber-950/40 border-amber-500/40 text-amber-200'}`;
-          item.onclick = r.action;
-          item.innerHTML = `
-            <div class="flex items-center justify-between font-black">
-              <span>${escapeHtml(r.title)}</span>
-              <span class="text-[9px] px-2 py-0.5 rounded-full bg-slate-900 border border-white/10 font-mono">${escapeHtml(r.type)}</span>
-            </div>
-            <div class="text-[11px] text-slate-200 font-semibold mt-1">${escapeHtml(r.desc)}</div>
-          `;
-          container.appendChild(item);
-        });
-
-        if (triggerImmediatePopups) {
-          reminders.forEach((r, i) => {
-            setTimeout(() => {
-              pushInAppNotification(r.title, r.urgent ? 'urgent' : 'info', r.desc, r.action);
-            }, i * 650);
-          });
-        }
       } else {
         badge.classList.add('hidden');
-        container.innerHTML = `<div class="text-center text-slate-400 py-6 text-xs font-semibold">لا توجد تنبيهات مستعجلة</div>`;
+      }
+
+      const renderReminderSection = (title, sectionReminders, emptyText, sectionClass) => {
+        const section = document.createElement('div');
+        section.className = 'space-y-2.5';
+
+        const header = document.createElement('div');
+        header.className = `notification-section-title ${sectionClass} flex items-center justify-between rounded-xl px-3 py-2 font-black`;
+        header.innerHTML = `
+          <span>${escapeHtml(title)}</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900/70 border border-white/10 font-mono">${sectionReminders.length}</span>
+        `;
+        section.appendChild(header);
+
+        if (sectionReminders.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'text-center text-slate-400 py-3 text-xs font-semibold';
+          empty.innerText = emptyText;
+          section.appendChild(empty);
+        } else {
+          sectionReminders.forEach(r => {
+            const item = document.createElement('div');
+            const isOverdue = r.diff < 0;
+            item.className = `notification-item ${isOverdue ? 'notification-urgent' : 'notification-soon'} p-3 rounded-2xl border cursor-pointer transition ${isOverdue ? 'bg-rose-950/40 border-rose-500/40 text-rose-200' : 'bg-amber-950/40 border-amber-500/40 text-amber-200'}`;
+            item.onclick = r.action;
+            item.innerHTML = `
+              <div class="flex items-center justify-between font-black">
+                <span>${escapeHtml(r.title)}</span>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-slate-900 border border-white/10 font-mono">${escapeHtml(r.type)}</span>
+              </div>
+              <div class="text-[11px] text-slate-200 font-semibold mt-1">${escapeHtml(r.desc)}</div>
+            `;
+            section.appendChild(item);
+          });
+        }
+        container.appendChild(section);
+      };
+
+      renderReminderSection('الأقساط المتأخرة', overdueReminders, 'لا توجد أقساط متأخرة', 'notification-section-overdue');
+      renderReminderSection('أقساط اقترب موعدها خلال يومين', upcomingReminders, 'لا توجد أقساط اقترب موعدها', 'notification-section-upcoming');
+
+      if (triggerImmediatePopups && reminders.length > 0) {
+        reminders.forEach((r, i) => {
+          setTimeout(() => {
+            pushInAppNotification(r.title, r.urgent ? 'urgent' : 'info', r.desc, r.action);
+          }, i * 650);
+        });
       }
     }
 
