@@ -703,6 +703,41 @@
         max-height:calc(100dvh - 84px) !important;
       }
     }
+
+    /* Notifications stay readable on the white light-theme background. */
+    html:not(.dark) #notificationsDrawer {
+      background:#ffffff !important;
+      border:1.5px solid #94a3b8 !important;
+      box-shadow:0 28px 65px -24px rgba(15,23,42,.55) !important;
+      color:#0f172a !important;
+    }
+    html:not(.dark) #notificationsDrawer > div:first-child {
+      border-bottom:1.5px solid #cbd5e1 !important;
+    }
+    html:not(.dark) #notificationsDrawer .text-white { color:#0f172a !important; }
+    html:not(.dark) #notificationsDrawer .notification-item {
+      box-shadow:0 8px 22px -16px rgba(15,23,42,.55) !important;
+    }
+    html:not(.dark) #notificationsDrawer .notification-urgent {
+      background:#fff1f2 !important;
+      border:1.5px solid #f43f5e !important;
+      color:#881337 !important;
+    }
+    html:not(.dark) #notificationsDrawer .notification-urgent:hover { background:#ffe4e6 !important; }
+    html:not(.dark) #notificationsDrawer .notification-urgent .text-slate-200 { color:#7f1d1d !important; }
+    html:not(.dark) #notificationsDrawer .notification-soon {
+      background:#fffbeb !important;
+      border:1.5px solid #f59e0b !important;
+      color:#78350f !important;
+    }
+    html:not(.dark) #notificationsDrawer .notification-soon:hover { background:#fef3c7 !important; }
+    html:not(.dark) #notificationsDrawer .notification-soon .text-slate-200 { color:#92400e !important; }
+    html:not(.dark) #notificationsDrawer .notification-item .bg-slate-900 {
+      background:#ffffff !important;
+      border:1px solid #94a3b8 !important;
+      color:#334155 !important;
+    }
+    html:not(.dark) #urgentAlertsList .text-slate-400 { color:#475569 !important; }
   </style>
 </head>
 
@@ -935,7 +970,7 @@
       <div class="overflow-y-auto pr-1 py-4 space-y-5 flex-1 text-xs sm:text-sm">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/5">
-            <span class="text-[11px] text-slate-300 block font-semibold">إجمالي المبلغ</span>
+            <span class="text-[11px] text-slate-300 block font-semibold">إجمالي مبلغ التقسيط</span>
             <span id="profTotalAmount" class="text-base sm:text-lg font-black font-mono text-white mt-1 block">0 ج.م</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/5">
@@ -979,7 +1014,7 @@
             <span id="profSupervisor" class="text-sm font-black text-white mt-1 block">---</span>
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/5">
-            <span class="text-[11px] text-slate-300 block font-semibold">اللي تم دفعه من القسط</span>
+            <span class="text-[11px] text-slate-300 block font-semibold">المقدم المدفوع</span>
             <span id="profPaidDescription" class="text-sm font-black text-white mt-1 block">---</span>
           </div>
         </div>
@@ -1055,10 +1090,6 @@
             <input id="editCustSupervisor" type="text" placeholder="تبع مشرف مين" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition" />
           </div>
         </div>
-        <div>
-          <label class="block font-bold text-slate-200 mb-1">اللي تم دفعه من القسط</label>
-          <input id="editCustPaidDescription" type="text" placeholder="اللي تم دفعه من القسط" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition" />
-        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-bold text-slate-200 mb-1">رقم الهاتف</label>
@@ -1069,18 +1100,23 @@
             <input required id="editCustDueDate" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-200 mb-1">إجمالي المبلغ (ج.م)</label>
-            <input required id="editCustTotal" type="number" min="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+            <label class="block font-bold text-slate-200 mb-1">إجمالي المبلغ قبل خصم المقدم (ج.م)</label>
+            <input required id="editCustTotal" oninput="autoSuggestEditMonthly()" type="number" min="1" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">المقدم المدفوع (ج.م) — اختياري</label>
+            <input id="editCustDownPayment" oninput="autoSuggestEditMonthly()" type="number" min="0" step="any" placeholder="المقدم المدفوع" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+            <p class="text-[11px] text-slate-400 mt-1">المبلغ المتبقي للتقسيط: <strong id="editCustFinancedAmount" class="text-emerald-300 font-mono">0 ج.م</strong></p>
           </div>
           <div>
             <label class="block font-bold text-slate-200 mb-1">القسط الشهري (ج.م)</label>
-            <input required id="editCustMonthly" type="number" min="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+            <input required id="editCustMonthly" type="number" min="0.01" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
           </div>
           <div>
             <label class="block font-bold text-slate-200 mb-1">المدة</label>
-            <select id="editCustDuration" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none transition">
+            <select id="editCustDuration" onchange="autoSuggestEditMonthly()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none transition">
               <option value="5 شهور">5 شهور</option>
               <option value="6 شهور">6 شهور</option>
               <option value="8 شهور">8 شهور</option>
@@ -1570,17 +1606,18 @@
               <input id="custSupervisor" type="text" placeholder="تبع مشرف مين" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-200 mb-1.5">اللي تم دفعه من القسط</label>
-              <input id="custPaidDescription" type="text" placeholder="اللي تم دفعه من القسط" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition" />
-            </div>
-            <div>
               <label class="block text-xs font-bold text-slate-200 mb-1.5">رقم الهاتف</label>
               <input required id="custPhone" type="tel" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-200 mb-1.5">إجمالي المبلغ (ج.م)</label>
-              <input required id="custTotal" oninput="autoSuggestMonthly()" type="number" min="1" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">إجمالي المبلغ قبل خصم المقدم (ج.م)</label>
+              <input required id="custTotal" oninput="autoSuggestMonthly()" type="number" min="1" step="any" placeholder="إجمالي المبلغ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">المقدم المدفوع (ج.م) — اختياري</label>
+              <input id="custDownPayment" oninput="autoSuggestMonthly()" type="number" min="0" step="any" placeholder="المقدم المدفوع" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+              <p class="text-[11px] text-slate-400 mt-1">المبلغ المتبقي للتقسيط: <strong id="custFinancedAmount" class="text-emerald-300 font-mono">0 ج.م</strong></p>
             </div>
 
             <div>
@@ -1596,7 +1633,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-200 mb-1.5">القسط الشهري (ج.م)</label>
-              <input required id="custMonthly" type="number" min="1" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
+              <input required id="custMonthly" type="number" min="0.01" step="any" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono" />
             </div>
 
             <div class="lg:col-span-2">
@@ -2223,6 +2260,7 @@
         bikeType: contract.bike_type || '',
         supervisor: contract.supervisor || '',
         paidDescription: contract.paid_description || '',
+        downPayment: parseDownPaymentAmount(contract.paid_description || ''),
         scheduleDates: Array.isArray(contract.schedule_dates) ? contract.schedule_dates : [],
         nextDueDate: contract.next_due_date,
         history: paymentsByContract.get(contract.id) || []
@@ -2298,7 +2336,8 @@
         buyerSearchField: 'ابحث باسم المشتري أو رقم التليفون',
         custName: 'اسم المندوب',
         custPhone: 'رقم التليفون',
-        custTotal: 'إجمالي مبلغ القسط',
+        custTotal: 'إجمالي المبلغ قبل خصم المقدم',
+        custDownPayment: 'المقدم المدفوع',
         custMonthly: 'قيمة القسط الشهري',
         custInitialNotes: 'ملاحظات',
         expenseTitle: 'بيان المصروف',
@@ -3456,29 +3495,62 @@
       return numMatch ? parseInt(numMatch[0]) : 12;
     }
 
+
+    function parseDownPaymentAmount(description) {
+      const text = String(description || '').trim();
+      if (!text.includes('مقدم')) return 0;
+      const match = text.match(/(\d+(?:\.\d+)?)/);
+      if (!match) return 0;
+      let amount = parseFloat(match[1]) || 0;
+      if (/(الف|ألف)/.test(text) && amount < 1000) amount *= 1000;
+      return amount;
+    }
+    function formatDownPayment(customer) {
+      const amount = Number(customer.downPayment ?? parseDownPaymentAmount(customer.paidDescription)) || 0;
+      return amount > 0 ? `${amount.toLocaleString()} ج.م` : 'بدون مقدم';
+    }
+    function calculateInstallmentMonthly(grossTotal, downPayment, months) {
+      const financedAmount = Math.max((Number(grossTotal) || 0) - (Number(downPayment) || 0), 0);
+      const monthlyAmount = financedAmount > 0 && months > 0
+        ? Number((financedAmount / months).toFixed(2))
+        : 0;
+      return { financedAmount, monthlyAmount };
+    }
     function autoSuggestMonthly() {
-      const total = parseFloat(document.getElementById('custTotal').value) || 0;
-      const durationStr = document.getElementById('custDuration').value;
-      const months = parseDurationMonths(durationStr);
-      if (total > 0 && months > 0) {
-        const monthlyField = document.getElementById('custMonthly');
-        monthlyField.value = Math.round(total / months);
-      }
+      const grossTotal = parseFloat(document.getElementById('custTotal').value) || 0;
+      const downPayment = parseFloat(document.getElementById('custDownPayment').value) || 0;
+      const months = parseDurationMonths(document.getElementById('custDuration').value);
+      const { financedAmount, monthlyAmount } = calculateInstallmentMonthly(grossTotal, downPayment, months);
+      document.getElementById('custFinancedAmount').innerText = `${financedAmount.toLocaleString()} ج.م`;
+      document.getElementById('custMonthly').value = monthlyAmount > 0 ? monthlyAmount : '';
+    }
+    function autoSuggestEditMonthly() {
+      const grossTotal = parseFloat(document.getElementById('editCustTotal').value) || 0;
+      const downPayment = parseFloat(document.getElementById('editCustDownPayment').value) || 0;
+      const months = parseDurationMonths(document.getElementById('editCustDuration').value);
+      const { financedAmount, monthlyAmount } = calculateInstallmentMonthly(grossTotal, downPayment, months);
+      document.getElementById('editCustFinancedAmount').innerText = `${financedAmount.toLocaleString()} ج.م`;
+      document.getElementById('editCustMonthly').value = monthlyAmount > 0 ? monthlyAmount : '';
     }
 
     async function handleAddNewCustomer(event) {
       event.preventDefault();
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
-      const totalAmount = parseFloat(document.getElementById('custTotal').value) || 0;
+      const grossTotalAmount = parseFloat(document.getElementById('custTotal').value) || 0;
+      const downPaymentRaw = document.getElementById('custDownPayment').value.trim();
+      const downPayment = downPaymentRaw === '' ? 0 : parseFloat(downPaymentRaw);
       const monthlyAmount = parseFloat(document.getElementById('custMonthly').value) || 0;
       const durationText = document.getElementById('custDuration').value.trim();
       const nextDueDate = document.getElementById('custDueDate').value;
       const notes = document.getElementById('custInitialNotes').value.trim() || 'لا توجد ملاحظات إضافية';
       const bikeType = document.getElementById('custBikeType').value.trim();
       const supervisor = document.getElementById('custSupervisor').value.trim();
-      const paidDescription = document.getElementById('custPaidDescription').value.trim();
-      if (!name || !isValidPhone(phone) || !(totalAmount > 0) || !(monthlyAmount > 0) || monthlyAmount > totalAmount || !nextDueDate) return validationError('أدخل اسم العميل ورقم هاتف صحيحًا لا يقل عن 11 رقمًا وإجماليًا وقسطًا شهريًا صحيحين وتاريخ استحقاق.');
+      const paidDescription = downPayment > 0 ? `مقدم مدفوع: ${downPayment} ج.م` : '';
+      if (!name || !isValidPhone(phone) || !(grossTotalAmount > 0) || !(monthlyAmount > 0) || !nextDueDate) return validationError('أدخل اسم العميل ورقم هاتف صحيحًا لا يقل عن 11 رقمًا وإجماليًا وقسطًا شهريًا صحيحين وتاريخ استحقاق.');
+      if (!Number.isFinite(downPayment) || downPayment < 0 || downPayment >= grossTotalAmount) return validationError('المقدم المدفوع اختياري، لكن لو اتكتب لازم يكون صفرًا أو أكثر وأقل من إجمالي المبلغ.');
+      const totalAmount = grossTotalAmount - downPayment;
+      if (monthlyAmount > totalAmount) return validationError('القسط الشهري لا يمكن أن يكون أكبر من المبلغ المتبقي للتقسيط بعد خصم المقدم.');
       const durationMonths = parseDurationMonths(durationText);
       const id = newId();
       const row = {
@@ -3500,11 +3572,12 @@
       };
       store.data.customers.unshift({
         id, name, phone, totalAmount, remainingAmount: totalAmount,
-        monthlyAmount, durationText, durationMonths, notes, bikeType, supervisor, paidDescription, scheduleDates: [], nextDueDate, history: []
+        monthlyAmount, durationText, durationMonths, notes, bikeType, supervisor, paidDescription, downPayment, scheduleDates: [], nextDueDate, history: []
       });
       persistStore();
       renderCustomersTable();
       event.target.reset();
+      document.getElementById('custFinancedAmount').innerText = '0 ج.م';
       const result = await queueCloudOperation('insert_contract', { row, clientMutationId: id });
       reportCloudResult(result, 'تمت إضافة عميل التقسيط', `تم تسجيل العميل ${name} بنجاح.`);
     }
@@ -3540,7 +3613,7 @@
       document.getElementById('profDraftNotesInput').value = cust.notes || '';
       document.getElementById('profBikeType').innerText = cust.bikeType || '---';
       document.getElementById('profSupervisor').innerText = cust.supervisor || '---';
-      document.getElementById('profPaidDescription').innerText = cust.paidDescription || '---';
+      document.getElementById('profPaidDescription').innerText = formatDownPayment(cust);
 
       const histList = document.getElementById('profPaidHistoryList');
       histList.innerHTML = '';
@@ -3698,13 +3771,15 @@
       document.getElementById('editCustId').value = cust.id;
       document.getElementById('editCustName').value = cust.name;
       document.getElementById('editCustPhone').value = cust.phone;
-      document.getElementById('editCustTotal').value = cust.totalAmount;
+      const existingDownPayment = parseDownPaymentAmount(cust.paidDescription);
+      document.getElementById('editCustTotal').value = cust.totalAmount + existingDownPayment;
+      document.getElementById('editCustDownPayment').value = existingDownPayment > 0 ? existingDownPayment : '';
       document.getElementById('editCustMonthly').value = cust.monthlyAmount;
       document.getElementById('editCustDuration').value = cust.durationText || "12 شهر";
       document.getElementById('editCustDueDate').value = cust.nextDueDate;
       document.getElementById('editCustBikeType').value = cust.bikeType || '';
       document.getElementById('editCustSupervisor').value = cust.supervisor || '';
-      document.getElementById('editCustPaidDescription').value = cust.paidDescription || '';
+      document.getElementById('editCustFinancedAmount').innerText = `${cust.totalAmount.toLocaleString()} ج.م`;
 
       document.getElementById('customerEditModal').classList.remove('hidden');
     }
@@ -3720,14 +3795,19 @@
       if (!customer) return;
       const name = document.getElementById('editCustName').value.trim();
       const phone = document.getElementById('editCustPhone').value.trim();
-      const totalAmount = parseFloat(document.getElementById('editCustTotal').value) || 0;
+      const grossTotalAmount = parseFloat(document.getElementById('editCustTotal').value) || 0;
+      const downPaymentRaw = document.getElementById('editCustDownPayment').value.trim();
+      const downPayment = downPaymentRaw === '' ? 0 : parseFloat(downPaymentRaw);
       const monthlyAmount = parseFloat(document.getElementById('editCustMonthly').value) || 0;
       const durationText = document.getElementById('editCustDuration').value.trim();
       const nextDueDate = document.getElementById('editCustDueDate').value;
       const bikeType = document.getElementById('editCustBikeType').value.trim();
       const supervisor = document.getElementById('editCustSupervisor').value.trim();
-      const paidDescription = document.getElementById('editCustPaidDescription').value.trim();
-      if (!name || !isValidPhone(phone) || !(totalAmount > 0) || !(monthlyAmount > 0) || monthlyAmount > totalAmount || !nextDueDate) return validationError('راجع اسم العميل ورقم الهاتف والإجمالي والقسط الشهري وتاريخ الاستحقاق.');
+      const paidDescription = downPayment > 0 ? `مقدم مدفوع: ${downPayment} ج.م` : (String(customer.paidDescription || '').includes('مقدم') ? '' : (customer.paidDescription || ''));
+      if (!name || !isValidPhone(phone) || !(grossTotalAmount > 0) || !(monthlyAmount > 0) || !nextDueDate) return validationError('راجع اسم العميل ورقم الهاتف والإجمالي والقسط الشهري وتاريخ الاستحقاق.');
+      if (!Number.isFinite(downPayment) || downPayment < 0 || downPayment >= grossTotalAmount) return validationError('المقدم المدفوع اختياري، لكن لو اتكتب لازم يكون صفرًا أو أكثر وأقل من إجمالي المبلغ.');
+      const totalAmount = grossTotalAmount - downPayment;
+      if (monthlyAmount > totalAmount) return validationError('القسط الشهري لا يمكن أن يكون أكبر من المبلغ المتبقي للتقسيط بعد خصم المقدم.');
       const paidSoFar = customer.totalAmount - customer.remainingAmount;
       if (totalAmount < paidSoFar) {
         notifyCloud('إجمالي غير صحيح', `لا يمكن أن يكون الإجمالي أقل من المدفوع فعليًا (${paidSoFar.toLocaleString()} ج.م).`, 'error');
@@ -3737,7 +3817,7 @@
       Object.assign(customer, {
         name, phone, totalAmount,
         remainingAmount: totalAmount - paidSoFar,
-        monthlyAmount, durationText, durationMonths, nextDueDate, bikeType, supervisor, paidDescription
+        monthlyAmount, durationText, durationMonths, nextDueDate, bikeType, supervisor, paidDescription, downPayment
       });
       persistStore();
       closeCustomerEditModal();
@@ -3908,7 +3988,7 @@
           <td class="p-3.5">
             <div class="font-semibold text-cyan-300 text-xs">${escapeHtml(c.durationText || '12 شهر')}</div>
             <div class="text-[11px] text-slate-300 font-semibold font-mono mt-0.5">سدد ${paidCount} من ${totalCount} (باقي ${remainingCount})</div>
-            ${c.paidDescription ? `<div class="text-[11px] text-emerald-300 font-semibold mt-0.5">${escapeHtml(c.paidDescription)}</div>` : ''}
+            ${parseDownPaymentAmount(c.paidDescription) > 0 ? `<div class="text-[11px] text-emerald-300 font-semibold mt-0.5">المقدم المدفوع: ${escapeHtml(formatDownPayment(c))}</div>` : ''}
           </td>
           <td class="p-3.5">
             <div class="font-mono text-slate-300 font-semibold text-xs">${c.totalAmount.toLocaleString()} ج.م</div>
@@ -4349,7 +4429,7 @@
 
         reminders.forEach(r => {
           const item = document.createElement('div');
-          item.className = `p-3 rounded-2xl border cursor-pointer transition ${r.urgent ? 'bg-rose-950/40 border-rose-500/40 text-rose-200' : 'bg-amber-950/40 border-amber-500/40 text-amber-200'}`;
+          item.className = `notification-item ${r.urgent ? 'notification-urgent' : 'notification-soon'} p-3 rounded-2xl border cursor-pointer transition ${r.urgent ? 'bg-rose-950/40 border-rose-500/40 text-rose-200' : 'bg-amber-950/40 border-amber-500/40 text-amber-200'}`;
           item.onclick = r.action;
           item.innerHTML = `
             <div class="flex items-center justify-between font-black">
