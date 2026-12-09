@@ -201,6 +201,12 @@
       font-weight: 700 !important;
     }
 
+    html:not(.dark) #profCustDuration {
+      background-color: #e0f2fe !important;
+      color: #075985 !important;
+      border: 1px solid #7dd3fc !important;
+      font-weight: 800 !important;
+    }
     html:not(.dark) .btn-customer-profile {
       background-color: #e0f2fe !important;
       color: #0369a1 !important;
@@ -2276,7 +2282,7 @@
           paidAmount: Number(payment.amount),
           paidAt: payment.paid_at,
           createdAt: payment.created_at,
-          targetDueDate: payment.target_due_date || null,
+          targetDueDate: payment.target_due_date || payment.due_date_before || null,
           installmentRemainingAmount: Number(payment.installment_remaining_amount || 0),
           expectedRemainingDate: payment.expected_remaining_date || null,
           allocation: Array.isArray(payment.allocation) ? payment.allocation : [],
@@ -3790,13 +3796,6 @@
       const customer = store.data.customers.find((c) => c.id === customerId);
       if (!customer || !customer.history[paymentIndex]) { notifyCloud('تعذر التراجع', 'لم يتم العثور على دفعة القسط المطلوبة.', 'error'); return; }
       const payment = customer.history[paymentIndex];
-      const latestRecorded = [...customer.history].sort((a, b) =>
-        String(b.createdAt || b.paidAt || '').localeCompare(String(a.createdAt || a.paidAt || ''))
-      )[0];
-      if (!payment || payment.id !== latestRecorded?.id) {
-        notifyCloud('لا يمكن عكس هذه الدفعة مباشرة', 'يمكن عكس أحدث دفعة تم تسجيلها فقط حتى تظل تواريخ الاستحقاق والرصيد صحيحة.', 'warning');
-        return;
-      }
       showAppConfirm(
         'عكس دفعة القسط',
         `هل أنت متأكد من عكس دفعة ${payment.paidAmount.toLocaleString()} ج.م للعميل ${customer.name}؟`,
@@ -3811,19 +3810,37 @@
           customer.scheduleDates = buildCustomerSchedule(customer);
           if (Array.isArray(payment.allocation) && payment.allocation.length) {
             for (const allocation of payment.allocation) {
-              const entry = customer.scheduleDates[Number(allocation.index) - 1];
+              const entryIndex = Number(allocation.index) - 1;
+              const entry = customer.scheduleDates[entryIndex];
               if (!entry) continue;
-              entry.paid = Boolean(allocation.before_paid);
-              entry.paid_amount = Number(allocation.before_paid_amount || 0);
-              if (allocation.before_partial_remaining !== null && allocation.before_partial_remaining !== undefined) {
-                entry.partial_remaining = Number(allocation.before_partial_remaining);
+              const fullAmount = installmentEntryFullAmount(customer, entryIndex, customer.scheduleDates.length);
+              const currentPaidAmount = installmentEntryPaidAmount(customer, entry, entryIndex, customer.scheduleDates.length);
+              entry.paid_amount = Math.max(currentPaidAmount - Number(allocation.amount || 0), 0);
+              entry.paid = entry.paid_amount >= fullAmount - 0.005;
+              if (!entry.paid && entry.paid_amount > 0) {
+                entry.partial_remaining = fullAmount - entry.paid_amount;
+                entry.expected_date = entry.expected_date || allocation.before_expected_date || entry.date;
               } else {
                 delete entry.partial_remaining;
+                if (!entry.paid) delete entry.expected_date;
               }
-              if (allocation.before_expected_date) {
-                entry.expected_date = allocation.before_expected_date;
+            }
+            const following = customer.scheduleDates.find((entry) => !entry.paid);
+            if (following?.date) customer.nextDueDate = following.date;
+          } else if (payment.targetDueDate && customer.scheduleDates.length) {
+            const entryIndex = customer.scheduleDates.findIndex((entry) => entry.date === payment.targetDueDate);
+            const entry = customer.scheduleDates[entryIndex];
+            if (entry) {
+              const fullAmount = installmentEntryFullAmount(customer, entryIndex, customer.scheduleDates.length);
+              const currentPaidAmount = installmentEntryPaidAmount(customer, entry, entryIndex, customer.scheduleDates.length);
+              entry.paid_amount = Math.max(currentPaidAmount - payment.paidAmount, 0);
+              entry.paid = entry.paid_amount >= fullAmount - 0.005;
+              if (!entry.paid && entry.paid_amount > 0) {
+                entry.partial_remaining = fullAmount - entry.paid_amount;
+                entry.expected_date = entry.expected_date || entry.date;
               } else {
-                delete entry.expected_date;
+                delete entry.partial_remaining;
+                if (!entry.paid) delete entry.expected_date;
               }
             }
             const following = customer.scheduleDates.find((entry) => !entry.paid);
