@@ -1759,6 +1759,11 @@
               <input required id="expenseAmount" type="number" min="0.5" step="0.5" placeholder="" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-rose-500 focus:outline-none transition font-mono" />
             </div>
 
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold text-slate-200 mb-1.5">كومنت (اختياري)</label>
+              <textarea id="expenseComment" rows="2" placeholder="اكتب الكومنت" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-rose-500 focus:outline-none transition"></textarea>
+            </div>
+
             <div class="sm:col-span-4 flex justify-end">
               <button type="submit" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold py-2.5 px-6 rounded-xl text-sm transition shadow-glow-rose flex items-center gap-2">
                 <i class="fa-solid fa-minus-circle"></i>
@@ -1805,6 +1810,7 @@
               <thead class="bg-slate-900/90 text-slate-300 font-bold border-b border-white/5">
                 <tr>
                   <th class="p-3.5">بيان المصروف</th>
+                  <th class="p-3.5">كومنت</th>
                   <th class="p-3.5">التصنيف</th>
                   <th class="p-3.5">المبلغ</th>
                   <th class="p-3.5">تاريخ التوثيق</th>
@@ -2301,6 +2307,7 @@
         id: expense.id,
         title: expense.title,
         category: expense.category || 'عام',
+        comment: expense.comment || '',
         amount: Number(expense.amount),
         monthKey: expense.month_key,
         timestampText: formatDateTime(expense.created_at)
@@ -2466,12 +2473,13 @@
 
       let expensesRows = '';
       if (store.data.expenses.length === 0) {
-        expensesRows = `<tr><td colspan="4" style="text-align: center; padding: 15px; color: #64748b;">لا توجد مصروفات مسجلة</td></tr>`;
+        expensesRows = `<tr><td colspan="5" style="text-align: center; padding: 15px; color: #64748b;">لا توجد مصروفات مسجلة</td></tr>`;
       } else {
         expensesRows = store.data.expenses.map((exp, idx) => `
           <tr style="border-bottom: 1px solid #cbd5e1;">
             <td style="padding: 8px 10px; text-align: center;">${idx + 1}</td>
             <td style="padding: 8px 10px; font-weight: bold;">${escapeHtml(exp.title)}</td>
+            <td style="padding: 8px 10px; white-space: pre-wrap;">${escapeHtml(exp.comment || '—')}</td>
             <td style="padding: 8px 10px;">${escapeHtml(exp.category || 'عام')}</td>
             <td style="padding: 8px 10px; font-weight: bold; font-family: monospace; color: #b91c1c;">${exp.amount.toLocaleString()} ج.م</td>
           </tr>
@@ -2536,6 +2544,7 @@
               <tr>
                 <th style="text-align: center; width: 40px;">#</th>
                 <th>بيان المصروف</th>
+                <th>كومنت</th>
                 <th>التصنيف</th>
                 <th>المبلغ</th>
               </tr>
@@ -4410,6 +4419,7 @@
       event.preventDefault();
       const title = document.getElementById('expenseTitle').value.trim();
       const category = document.getElementById('expenseCategory').value.trim() || 'عام';
+      const comment = document.getElementById('expenseComment').value.trim();
       const amount = parseFloat(document.getElementById('expenseAmount').value) || 0;
       if (!title || !(amount > 0)) return validationError('أدخل بيان المصروف ومبلغًا أكبر من صفر.');
       const now = new Date();
@@ -4419,12 +4429,13 @@
         id,
         title,
         category,
+        comment,
         amount,
         expense_date: now.toISOString().split('T')[0],
         client_mutation_id: id
       };
       store.data.expenses.unshift({
-        id, title, category, amount, monthKey,
+        id, title, category, comment, amount, monthKey,
         timestampText: formatDateTime(now.toISOString())
       });
       persistStore();
@@ -4506,7 +4517,7 @@
       document.getElementById('bannerPeriodTotal').innerText = `${periodTotal.toLocaleString()} ج.م`;
 
       if (filteredList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center p-8 text-slate-400 font-bold">لا توجد مصاريف مقيدة</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-slate-400 font-bold">لا توجد مصاريف مقيدة</td></tr>`;
         return;
       }
 
@@ -4515,6 +4526,7 @@
         tr.className = 'hover:bg-slate-900/60 transition border-b border-white/5';
         tr.innerHTML = `
           <td class="p-3.5 font-bold text-white">${escapeHtml(exp.title)}</td>
+          <td class="p-3.5 text-xs text-slate-200 font-semibold whitespace-pre-wrap">${escapeHtml(exp.comment || '—')}</td>
           <td class="p-3.5 text-xs text-slate-300 font-semibold">${escapeHtml(exp.category || 'عام')}</td>
           <td class="p-3.5 font-bold text-rose-400 font-mono">${exp.amount.toLocaleString()} ج.م</td>
           <td class="p-3.5 text-xs text-slate-300 font-semibold font-mono">${escapeHtml(exp.timestampText)}</td>
@@ -4545,6 +4557,7 @@
           <tr style="border-bottom: 1px solid #cbd5e1;">
             <td style="padding: 10px; text-align: center;">${idx + 1}</td>
             <td style="padding: 10px; font-weight: bold;">${escapeHtml(item.title)}</td>
+            <td style="padding: 10px; white-space: pre-wrap;">${escapeHtml(item.comment || '—')}</td>
             <td style="padding: 10px;">${escapeHtml(item.category || 'عام')}</td>
             <td style="padding: 10px; font-weight: bold; font-family: monospace; color: #b91c1c;">${item.amount.toLocaleString()} ج.م</td>
             <td style="padding: 10px; font-size: 12px; color: #64748b;">${escapeHtml(item.timestampText)}</td>
@@ -4583,6 +4596,7 @@
               <tr>
                 <th style="text-align: center; width: 40px;">#</th>
                 <th>بيان المصروف</th>
+                <th>كومنت</th>
                 <th>التصنيف</th>
                 <th>المبلغ</th>
                 <th>التاريخ</th>
