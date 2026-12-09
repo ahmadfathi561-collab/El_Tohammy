@@ -924,13 +924,33 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-200 mb-1.5">المبلغ المدفوع (ج.م)</label>
-          <input required id="customPayInput" type="number" min="1" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-3 text-lg text-white focus:border-emerald-500 focus:outline-none transition font-mono font-black text-center" />
+          <input required id="customPayInput" type="number" min="1" step="any" oninput="updateCustomPaymentPartialFields()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-3 text-lg text-white focus:border-emerald-500 focus:outline-none transition font-mono font-black text-center" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-200 mb-1.5">القسط اللي هيتسدد</label>
+          <select id="payTargetInstallment" onchange="updateCustomPaymentPartialFields()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-bold"></select>
+          <p class="text-[11px] text-slate-400 mt-1">الاختيار التلقائي هو أول قسط غير مدفوع، حتى لو كان من شهرين أو أكثر.</p>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-200 mb-1.5">تاريخ دفع القسط</label>
-          <input required id="customPayDate" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono font-bold text-center" />
+          <input required id="customPayDate" type="date" onchange="updateCustomPaymentPartialFields()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none transition font-mono font-bold text-center" />
           <p class="text-[11px] text-slate-400 mt-1">اختار اليوم اللي العميل دفع فيه فعلًا، حتى لو كان من كام يوم.</p>
+        </div>
+
+        <div id="customPayAllocationSummary" class="hidden p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-xs font-bold text-cyan-100 space-y-1"></div>
+
+        <div id="customPayPartialSection" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+          <div class="flex justify-between items-center text-xs">
+            <span class="text-amber-200 font-bold">المتبقي من قيمة القسط:</span>
+            <strong id="customPayPartialRemaining" class="text-amber-300 font-mono">0 ج.م</strong>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-100 mb-1.5">المعاد المتوقع لتسديد الباقي</label>
+            <input id="customPayExpectedDate" type="date" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl px-3.5 py-3 text-sm text-white focus:border-amber-400 focus:outline-none transition font-mono font-bold text-center" />
+            <p class="text-[11px] text-amber-200/80 mt-1">هيظهر تنبيه بباقي القسط قبل المعاد ده بيومين.</p>
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -2250,6 +2270,10 @@
           paidAmount: Number(payment.amount),
           paidAt: payment.paid_at,
           createdAt: payment.created_at,
+          targetDueDate: payment.target_due_date || null,
+          installmentRemainingAmount: Number(payment.installment_remaining_amount || 0),
+          expectedRemainingDate: payment.expected_remaining_date || null,
+          allocation: Array.isArray(payment.allocation) ? payment.allocation : [],
           timestampText: formatDateTime(payment.paid_at)
         });
       }
@@ -3599,6 +3623,10 @@
       const totalAmount = grossTotalAmount - downPayment;
       if (monthlyAmount > totalAmount) return validationError('القسط الشهري لا يمكن أن يكون أكبر من المبلغ المتبقي للتقسيط بعد خصم المقدم.');
       const durationMonths = parseDurationMonths(durationText);
+      const scheduleDates = Array.from({ length: durationMonths }, (_, i) => {
+        const date = addMonthsToDateText(nextDueDate, i);
+        return { raw: date, date, paid: false, paid_amount: 0 };
+      });
       const id = newId();
       const row = {
         id,
@@ -3613,13 +3641,13 @@
         bike_type: bikeType,
         supervisor,
         paid_description: paidDescription,
-        schedule_dates: [],
+        schedule_dates: scheduleDates,
         status: 'active',
         client_mutation_id: id
       };
       store.data.customers.unshift({
         id, name, phone, totalAmount, remainingAmount: totalAmount,
-        monthlyAmount, durationText, durationMonths, notes, bikeType, supervisor, paidDescription, downPayment, scheduleDates: [], nextDueDate, history: []
+        monthlyAmount, durationText, durationMonths, notes, bikeType, supervisor, paidDescription, downPayment, scheduleDates, nextDueDate, history: []
       });
       persistStore();
       renderCustomersTable();
@@ -3673,7 +3701,10 @@
           item.innerHTML = `
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-400 font-bold flex items-center justify-center text-[10px] font-mono">#${idx + 1}</span>
-              <span class="font-bold text-white font-mono">${(h.paidAmount || cust.monthlyAmount).toLocaleString()} ج.م</span>
+              <span>
+                <span class="font-bold text-white font-mono">${(h.paidAmount || cust.monthlyAmount).toLocaleString()} ج.م</span>
+                ${paymentHistoryDetailText(cust, h) ? `<span class="block text-[11px] text-amber-300 font-bold mt-0.5">${escapeHtml(paymentHistoryDetailText(cust, h))}</span>` : ''}
+              </span>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-[11px] text-emerald-400 font-mono font-semibold">${escapeHtml(h.timestampText)}</span>
@@ -3692,12 +3723,17 @@
       if (Array.isArray(cust.scheduleDates) && cust.scheduleDates.length) {
         cust.scheduleDates.forEach((entry, index) => {
           const item = document.createElement('div');
+          const entryPaidAmount = installmentEntryPaidAmount(cust, entry, index, cust.scheduleDates.length);
+          const entryFullAmount = installmentEntryFullAmount(cust, index, cust.scheduleDates.length);
+          const isPartial = !entry.paid && entryPaidAmount > 0;
           item.className = entry.paid
-            ? 'p-2 rounded-xl bg-emerald-500 text-slate-950 border border-emerald-300 flex items-center justify-between font-black'
-            : 'p-2 rounded-xl bg-white text-slate-950 border border-slate-300 flex items-center justify-between font-black';
+            ? 'p-2 rounded-xl bg-emerald-500 text-slate-950 border border-emerald-300 flex items-center justify-between gap-2 font-black'
+            : isPartial
+              ? 'p-2 rounded-xl bg-amber-300 text-slate-950 border border-amber-500 flex items-center justify-between gap-2 font-black'
+              : 'p-2 rounded-xl bg-white text-slate-950 border border-slate-300 flex items-center justify-between gap-2 font-black';
           item.innerHTML = `
-            <span>قسط رقم ${index + 1}: ${entry.paid ? 'مدفوع' : 'غير مدفوع'}</span>
-            <span>${cust.monthlyAmount.toLocaleString()} ج.م</span>
+            <span>قسط رقم ${index + 1}: ${entry.paid ? 'مدفوع' : isPartial ? `مدفوع جزئيًا ${entryPaidAmount.toLocaleString()} من ${entryFullAmount.toLocaleString()} ج.م، متبقي ${(entryFullAmount - entryPaidAmount).toLocaleString()} ج.م${entry.expected_date ? `، متوقع ${escapeHtml(entry.expected_date)}` : ''}` : 'غير مدفوع'}</span>
+            <span>${entryFullAmount.toLocaleString()} ج.م</span>
             <span>${escapeHtml(entry.raw || entry.date || '')}</span>
           `;
           schedList.appendChild(item);
@@ -3763,15 +3799,39 @@
           };
           customer.history.splice(paymentIndex, 1);
           customer.remainingAmount += payment.paidAmount;
-          if (Array.isArray(customer.scheduleDates) && customer.scheduleDates.length && customer.monthlyAmount > 0) {
+          customer.scheduleDates = buildCustomerSchedule(customer);
+          if (Array.isArray(payment.allocation) && payment.allocation.length) {
+            for (const allocation of payment.allocation) {
+              const entry = customer.scheduleDates[Number(allocation.index) - 1];
+              if (!entry) continue;
+              entry.paid = Boolean(allocation.before_paid);
+              entry.paid_amount = Number(allocation.before_paid_amount || 0);
+              if (allocation.before_partial_remaining !== null && allocation.before_partial_remaining !== undefined) {
+                entry.partial_remaining = Number(allocation.before_partial_remaining);
+              } else {
+                delete entry.partial_remaining;
+              }
+              if (allocation.before_expected_date) {
+                entry.expected_date = allocation.before_expected_date;
+              } else {
+                delete entry.expected_date;
+              }
+            }
+            const following = customer.scheduleDates.find((entry) => !entry.paid);
+            if (following?.date) customer.nextDueDate = following.date;
+          } else if (customer.scheduleDates.length && customer.monthlyAmount > 0) {
             let fullInstallments = Math.floor(payment.paidAmount / customer.monthlyAmount);
             for (let i = customer.scheduleDates.length - 1; i >= 0 && fullInstallments > 0; i -= 1) {
               if (customer.scheduleDates[i].paid) {
                 customer.scheduleDates[i].paid = false;
+                customer.scheduleDates[i].paid_amount = 0;
+                delete customer.scheduleDates[i].partial_remaining;
+                delete customer.scheduleDates[i].expected_date;
                 fullInstallments -= 1;
               }
             }
-            customer.nextDueDate = getCustomerDueDate(customer) || customer.nextDueDate;
+            const following = customer.scheduleDates.find((entry) => !entry.paid);
+            if (following?.date) customer.nextDueDate = following.date;
           } else if (payment.paidAmount >= customer.monthlyAmount && customer.nextDueDate) {
             const due = new Date(customer.nextDueDate + 'T00:00:00');
             due.setMonth(due.getMonth() - Math.floor(payment.paidAmount / customer.monthlyAmount));
@@ -3782,7 +3842,6 @@
           updateReminderEngine(false);
           if (currentViewingCustId === customer.id) openCustomerProfile(customer.id);
           const result = await queueCloudOperation('reverse_payment', payload);
-          if (Array.isArray(customer.scheduleDates) && customer.scheduleDates.length) await queueCloudOperation('update_contract', { id: customer.id, fields: { schedule_dates: customer.scheduleDates, next_due_date: customer.nextDueDate }, clientMutationId: newId() });
           reportCloudResult(result, 'تم عكس الدفعة', 'تمت إعادة المبلغ إلى الرصيد المتبقي.');
         }
       );
@@ -3887,30 +3946,246 @@
       });
       reportCloudResult(result, 'تم تحديث العميل', `تم حفظ تعديلات العميل ${name}.`);
     }
+    function addMonthsToDateText(dateText, months) {
+      const date = new Date(String(dateText || '') + 'T00:00:00');
+      if (Number.isNaN(date.getTime())) return '';
+      const day = date.getDate();
+      date.setDate(1);
+      date.setMonth(date.getMonth() + months);
+      const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+      date.setDate(Math.min(day, lastDay));
+      return localDateInputValue(date);
+    }
+    function buildCustomerSchedule(customer) {
+      if (Array.isArray(customer.scheduleDates) && customer.scheduleDates.length) {
+        return customer.scheduleDates.map((entry) => ({ ...entry }));
+      }
+      const duration = Math.max(1, Number(customer.durationMonths) || 1);
+      const paidAmount = Math.max((Number(customer.totalAmount) || 0) - (Number(customer.remainingAmount) || 0), 0);
+      const paidFull = customer.monthlyAmount > 0
+        ? Math.min(duration, Math.floor((paidAmount + 0.005) / customer.monthlyAmount))
+        : 0;
+      return Array.from({ length: duration }, (_, i) => {
+        const date = addMonthsToDateText(customer.nextDueDate, i - paidFull);
+        return { raw: date, date, paid: i < paidFull, paid_amount: i < paidFull ? customer.monthlyAmount : 0 };
+      });
+    }
+    function installmentEntryFullAmount(customer, index, scheduleLength) {
+      if (index === scheduleLength - 1) {
+        return Math.max(customer.totalAmount - customer.monthlyAmount * (scheduleLength - 1), 0);
+      }
+      return customer.monthlyAmount;
+    }
+    function installmentEntryPaidAmount(customer, entry, index, scheduleLength) {
+      if (entry.paid_amount !== undefined && entry.paid_amount !== null) return Number(entry.paid_amount) || 0;
+      return entry.paid ? installmentEntryFullAmount(customer, index, scheduleLength) : 0;
+    }
+    function installmentEntryBalance(customer, entry, index, scheduleLength) {
+      return Math.max(
+        installmentEntryFullAmount(customer, index, scheduleLength)
+          - installmentEntryPaidAmount(customer, entry, index, scheduleLength),
+        0
+      );
+    }
+    function partialInstallmentInfo(customer) {
+      const schedule = buildCustomerSchedule(customer);
+      for (let index = 0; index < schedule.length; index += 1) {
+        const entry = schedule[index];
+        const paidAmount = installmentEntryPaidAmount(customer, entry, index, schedule.length);
+        if (!entry.paid && paidAmount > 0) {
+          return {
+            entry,
+            index,
+            paidAmount,
+            remaining: installmentEntryBalance(customer, entry, index, schedule.length),
+            expectedDate: entry.expected_date || ''
+          };
+        }
+      }
+      return null;
+    }
+    function formatInstallmentMonth(dateText) {
+      const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const date = new Date(String(dateText || '') + 'T00:00:00');
+      if (Number.isNaN(date.getTime())) return String(dateText || '');
+      return `${months[date.getMonth()]} ${date.getFullYear()}`;
+    }
+    function partialSummaryText(customer) {
+      const partial = partialInstallmentInfo(customer);
+      if (!partial) return '';
+      return `متبقي من قسط ${formatInstallmentMonth(partial.entry.date)}: ${partial.remaining.toLocaleString()} ج.م${partial.expectedDate ? `، متوقع ${partial.expectedDate}` : ''}`;
+    }
+    function paymentHistoryDetailText(customer, payment) {
+      const targetDate = payment.targetDueDate || payment.allocation?.[0]?.date || '';
+      const remaining = Number(payment.installmentRemainingAmount || 0);
+      if (Array.isArray(payment.allocation) && payment.allocation.length > 1) {
+        return payment.allocation.map((allocation) => allocation.after_paid
+          ? `قسط ${formatInstallmentMonth(allocation.date)} مدفوع بالكامل`
+          : `قسط ${formatInstallmentMonth(allocation.date)} مدفوع جزئيًا ${Number(allocation.after_paid_amount).toLocaleString()} ج.م، متبقي ${Number(allocation.remaining_after ?? remaining).toLocaleString()} ج.م`
+        ).join(' + ');
+      }
+      if (remaining > 0) {
+        return `دفع جزئي من قسط ${formatInstallmentMonth(targetDate)}، متبقي ${remaining.toLocaleString()} ج.م${payment.expectedRemainingDate ? `، متوقع ${payment.expectedRemainingDate}` : ''}`;
+      }
+      const firstAllocation = Array.isArray(payment.allocation) ? payment.allocation[0] : null;
+      if (firstAllocation && Number(firstAllocation.before_paid_amount || 0) > 0 && firstAllocation.after_paid) {
+        return `استكمال قسط ${formatInstallmentMonth(targetDate)}، وبكده القسط اكتمل`;
+      }
+      if (targetDate) return `قسط ${formatInstallmentMonth(targetDate)}`;
+      return '';
+    }
+    function simulatePaymentAllocation(customer, amount, targetDate, expectedDate = '') {
+      const schedule = buildCustomerSchedule(customer);
+      let targetIndex = schedule.findIndex((entry) => !entry.paid && entry.date === targetDate);
+      if (targetIndex < 0) targetIndex = schedule.findIndex((entry) => !entry.paid);
+      const order = [];
+      if (targetIndex >= 0) order.push(targetIndex);
+      schedule.forEach((entry, index) => {
+        if (index > targetIndex && !entry.paid) order.push(index);
+      });
+      schedule.forEach((entry, index) => {
+        if (index < targetIndex && !entry.paid) order.push(index);
+      });
+      let left = amount;
+      let partialRemaining = 0;
+      let targetPartialRemaining = 0;
+      let advancePartialRemaining = 0;
+      let partialDate = '';
+      let partialExpectedDate = '';
+      const allocation = [];
+      const remainingAfter = customer.remainingAmount - amount;
+      for (const index of order) {
+        if (left <= 0.005) break;
+        const entry = schedule[index];
+        const fullAmount = installmentEntryFullAmount(customer, index, schedule.length);
+        const beforePaidAmount = installmentEntryPaidAmount(customer, entry, index, schedule.length);
+        const beforePaid = Boolean(entry.paid);
+        const beforePartialRemaining = entry.partial_remaining ?? null;
+        const beforeExpectedDate = entry.expected_date ?? null;
+        const balance = Math.max(fullAmount - beforePaidAmount, 0);
+        if (balance <= 0.005) continue;
+        const allocated = Math.min(left, balance);
+        const afterPaidAmount = beforePaidAmount + allocated;
+        const afterPaid = afterPaidAmount >= fullAmount - 0.005 || remainingAfter <= 0.005;
+        entry.paid_amount = afterPaidAmount;
+        entry.paid = afterPaid;
+        if (afterPaid) {
+          delete entry.partial_remaining;
+          delete entry.expected_date;
+        } else {
+          partialRemaining = fullAmount - afterPaidAmount;
+          partialDate = entry.date;
+          if (index === targetIndex) {
+            targetPartialRemaining = partialRemaining;
+            partialExpectedDate = expectedDate;
+            if (expectedDate) entry.expected_date = expectedDate;
+          } else {
+            advancePartialRemaining = partialRemaining;
+            partialExpectedDate = entry.date;
+            entry.expected_date = entry.date;
+          }
+          entry.partial_remaining = partialRemaining;
+        }
+        allocation.push({
+          index: index + 1,
+          date: entry.date,
+          amount: allocated,
+          before_paid_amount: beforePaidAmount,
+          before_paid: beforePaid,
+          before_partial_remaining: beforePartialRemaining,
+          before_expected_date: beforeExpectedDate,
+          after_paid_amount: afterPaidAmount,
+          after_paid: afterPaid,
+          remaining_after: afterPaid ? 0 : fullAmount - afterPaidAmount
+        });
+        left -= allocated;
+      }
+      if (remainingAfter <= 0.005) {
+        schedule.forEach((entry, index) => {
+          entry.paid = true;
+          entry.paid_amount = installmentEntryFullAmount(customer, index, schedule.length);
+          delete entry.partial_remaining;
+          delete entry.expected_date;
+        });
+        partialRemaining = 0;
+        targetPartialRemaining = 0;
+        advancePartialRemaining = 0;
+        partialDate = '';
+        partialExpectedDate = '';
+      }
+      return { schedule, allocation, partialRemaining, targetPartialRemaining, advancePartialRemaining, partialDate, partialExpectedDate, targetIndex };
+    }
+    function updateCustomPaymentPartialFields() {
+      const customerId = document.getElementById('payCustId')?.value;
+      const customer = store.data.customers.find((c) => c.id === customerId);
+      const section = document.getElementById('customPayPartialSection');
+      if (!customer || !section) return;
+      const amount = parseFloat(document.getElementById('customPayInput').value) || 0;
+      const targetDate = document.getElementById('payTargetInstallment').value;
+      const paymentDate = document.getElementById('customPayDate').value;
+      const simulation = amount > 0
+        ? simulatePaymentAllocation(customer, amount, targetDate)
+        : { partialRemaining: 0, targetPartialRemaining: 0, allocation: [] };
+      const isPartial = simulation.targetPartialRemaining > 0.005;
+      section.classList.toggle('hidden', !isPartial);
+      document.getElementById('customPayPartialRemaining').innerText =
+        `${simulation.targetPartialRemaining.toLocaleString()} ج.م`;
+      const summary = document.getElementById('customPayAllocationSummary');
+      const showSummary = simulation.allocation.length > 1;
+      summary.classList.toggle('hidden', !showSummary);
+      summary.innerHTML = showSummary
+        ? simulation.allocation.map((allocation) => allocation.after_paid
+          ? `<div>قسط ${escapeHtml(formatInstallmentMonth(allocation.date))}: مدفوع بالكامل (${Number(allocation.amount).toLocaleString()} ج.م)</div>`
+          : `<div>قسط ${escapeHtml(formatInstallmentMonth(allocation.date))}: مدفوع جزئيًا ${Number(allocation.after_paid_amount).toLocaleString()} ج.م، متبقي ${Number(allocation.remaining_after).toLocaleString()} ج.م</div>`
+        ).join('')
+        : '';
+      const expectedField = document.getElementById('customPayExpectedDate');
+      expectedField.required = isPartial;
+      expectedField.min = paymentDate || localDateInputValue();
+    }
     function openCustomPayModal(customerId) {
       const cust = store.data.customers.find(c => c.id === customerId);
       if (!cust || cust.remainingAmount <= 0) return;
+      cust.scheduleDates = buildCustomerSchedule(cust);
 
       document.getElementById('payCustId').value = cust.id;
       document.getElementById('payCustName').innerText = cust.name;
       document.getElementById('payCustMonthly').innerText = `${cust.monthlyAmount.toLocaleString()} ج.م`;
       document.getElementById('payCustRemaining').innerText = `${cust.remainingAmount.toLocaleString()} ج.م`;
-      
-      const defaultAmount = Math.min(cust.monthlyAmount, cust.remainingAmount);
+
+      const today = localDateInputValue();
+      const unpaid = cust.scheduleDates
+        .map((entry, index) => ({ entry, index }))
+        .filter(({ entry }) => !entry.paid);
+      let target = unpaid[0];
+      const targetSelect = document.getElementById('payTargetInstallment');
+      targetSelect.innerHTML = unpaid.map(({ entry, index }) => {
+        const balance = installmentEntryBalance(cust, entry, index, cust.scheduleDates.length);
+        const paidAmount = installmentEntryPaidAmount(cust, entry, index, cust.scheduleDates.length);
+        const partialText = paidAmount > 0 ? ` - مدفوع منه ${paidAmount.toLocaleString()} ج.م` : '';
+        return `<option value="${escapeHtml(entry.date)}">قسط ${escapeHtml(formatInstallmentMonth(entry.date))} (${escapeHtml(entry.date)}) - المطلوب سداده ${balance.toLocaleString()} ج.م${partialText}</option>`;
+      }).join('');
+      if (target) targetSelect.value = target.entry.date;
+
+      const targetBalance = target
+        ? installmentEntryBalance(cust, target.entry, target.index, cust.scheduleDates.length)
+        : cust.monthlyAmount;
+      const defaultAmount = Math.min(targetBalance, cust.remainingAmount);
       const payField = document.getElementById('customPayInput');
       payField.value = defaultAmount;
       payField.max = cust.remainingAmount;
       const payDateField = document.getElementById('customPayDate');
-      payDateField.value = localDateInputValue();
-      payDateField.max = localDateInputValue();
+      payDateField.value = today;
+      payDateField.max = today;
+      document.getElementById('customPayExpectedDate').value = '';
 
       document.getElementById('customPayModal').classList.remove('hidden');
+      updateCustomPaymentPartialFields();
       setTimeout(() => {
         payField.focus();
         payField.select();
       }, 100);
     }
-
     function closeCustomPayModal() {
       document.getElementById('customPayModal').classList.add('hidden');
     }
@@ -3920,6 +4195,8 @@
       const customerId = document.getElementById('payCustId').value;
       const amount = parseFloat(document.getElementById('customPayInput').value) || 0;
       const paymentDate = document.getElementById('customPayDate').value;
+      const targetDate = document.getElementById('payTargetInstallment').value;
+      const expectedDate = document.getElementById('customPayExpectedDate').value;
       const customer = store.data.customers.find((c) => c.id === customerId);
       if (!customer || amount <= 0) return;
       if (!paymentDate || paymentDate > localDateInputValue()) return validationError('اختار تاريخ دفع صحيح، ومينفعش يكون في المستقبل.');
@@ -3927,6 +4204,16 @@
         notifyCloud('المبلغ أكبر من المتبقي', `المتبقي على العميل هو ${customer.remainingAmount.toLocaleString()} ج.م فقط.`, 'error');
         return;
       }
+      const simulation = simulatePaymentAllocation(customer, amount, targetDate, expectedDate);
+      if (simulation.targetPartialRemaining > 0.005) {
+        if (!expectedDate) return validationError('اكتب المعاد المتوقع لتسديد باقي القسط.');
+        if (expectedDate < paymentDate) return validationError('المعاد المتوقع لتسديد الباقي مينفعش يكون قبل تاريخ الدفع.');
+      }
+      const expectedForPayment = simulation.targetPartialRemaining > 0.005
+        ? expectedDate
+        : simulation.advancePartialRemaining > 0.005
+          ? simulation.partialDate
+          : null;
       const clientMutationId = newId();
       const paidAt = new Date(paymentDate + 'T12:00:00').toISOString();
       customer.history.push({
@@ -3935,23 +4222,16 @@
         paidAmount: amount,
         paidAt,
         createdAt: new Date().toISOString(),
-        timestampText: formatDateTime(paidAt)
+        timestampText: formatDateTime(paidAt),
+        targetDueDate: targetDate,
+        installmentRemainingAmount: simulation.partialRemaining,
+        expectedRemainingDate: expectedForPayment,
+        allocation: simulation.allocation
       });
       customer.remainingAmount -= amount;
-      if (Array.isArray(customer.scheduleDates) && customer.monthlyAmount > 0) {
-        let fullInstallments = Math.floor(amount / customer.monthlyAmount);
-        for (const entry of customer.scheduleDates) {
-          if (fullInstallments <= 0) break;
-          if (!entry.paid) { entry.paid = true; fullInstallments -= 1; }
-        }
-        const following = customer.scheduleDates.find((entry) => !entry.paid);
-        if (following?.date) customer.nextDueDate = following.date;
-      }
-      if (customer.remainingAmount > 0 && amount >= customer.monthlyAmount && customer.nextDueDate && !(Array.isArray(customer.scheduleDates) && customer.scheduleDates.length)) {
-        const due = new Date(customer.nextDueDate + 'T00:00:00');
-        due.setMonth(due.getMonth() + Math.floor(amount / customer.monthlyAmount));
-        customer.nextDueDate = due.toISOString().split('T')[0];
-      }
+      customer.scheduleDates = simulation.schedule;
+      const following = customer.scheduleDates.find((entry) => !entry.paid);
+      if (following?.date) customer.nextDueDate = following.date;
       persistStore();
       closeCustomPayModal();
       renderCustomersTable();
@@ -3963,11 +4243,17 @@
           p_contract_id: customerId,
           p_amount: amount,
           p_client_mutation_id: clientMutationId,
-          p_paid_at: paidAt
+          p_paid_at: paidAt,
+          p_target_due_date: targetDate || null,
+          p_expected_remaining_date: expectedForPayment,
         }
       });
-      if (Array.isArray(customer.scheduleDates) && customer.scheduleDates.length) await queueCloudOperation('update_contract', { id: customer.id, fields: { schedule_dates: customer.scheduleDates, next_due_date: customer.nextDueDate }, clientMutationId: newId() });
-      reportCloudResult(result, 'تم تسجيل الدفعة', `تم استلام ${amount.toLocaleString()} ج.م من العميل ${customer.name}.`);
+      const allocationText = simulation.allocation.map((allocation) => allocation.after_paid
+        ? `قسط ${formatInstallmentMonth(allocation.date)} مدفوع بالكامل`
+        : `قسط ${formatInstallmentMonth(allocation.date)} مدفوع جزئيًا ${Number(allocation.after_paid_amount).toLocaleString()} ج.م ومتبقي ${Number(allocation.remaining_after).toLocaleString()} ج.م`
+      ).join(' + ');
+      const successText = `تم استلام ${amount.toLocaleString()} ج.م من العميل ${customer.name}. ${allocationText}`;
+      reportCloudResult(result, 'تم تسجيل الدفعة', successText);
     }
     function removeCustomer(customerId) {
       const customer = store.data.customers.find((c) => c.id === customerId);
@@ -4063,6 +4349,7 @@
             <div class="font-semibold text-cyan-300 text-xs">${escapeHtml(c.durationText || '12 شهر')}</div>
             <div class="text-[11px] text-slate-300 font-semibold font-mono mt-0.5">سدد ${paidCount} من ${totalCount} (باقي ${remainingCount})</div>
             ${parseDownPaymentAmount(c.paidDescription) > 0 ? `<div class="text-[11px] text-emerald-300 font-semibold mt-0.5">المقدم المدفوع: ${escapeHtml(formatDownPayment(c))}</div>` : ''}
+            ${partialSummaryText(c) ? `<div class="text-[11px] text-amber-300 font-bold mt-0.5">${escapeHtml(partialSummaryText(c))}</div>` : ''}
           </td>
           <td class="p-3.5">
             <div class="font-mono text-slate-300 font-semibold text-xs">${c.totalAmount.toLocaleString()} ج.م</div>
@@ -4449,10 +4736,13 @@
     // ==========================================
 
     function getCustomerDueDate(customer) {
-      const firstUnpaid = Array.isArray(customer.scheduleDates)
-        ? customer.scheduleDates.find((entry) => !entry.paid && entry.date)
-        : null;
-      return firstUnpaid?.date || customer.nextDueDate || '';
+      const schedule = buildCustomerSchedule(customer);
+      const partial = partialInstallmentInfo(customer);
+      const firstUnpaidIndex = schedule.findIndex((entry) => !entry.paid && entry.date);
+      if (partial && firstUnpaidIndex === partial.index) {
+        return partial.expectedDate || partial.entry.date;
+      }
+      return schedule[firstUnpaidIndex]?.date || customer.nextDueDate || '';
     }
     function localDateInputValue(date = new Date()) {
       const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -4468,23 +4758,25 @@
 
       store.data.customers.forEach(c => {
         if (c.remainingAmount <= 0) return;
-        const dueDateText = getCustomerDueDate(c);
-        if (!dueDateText) return;
-        const due = new Date(dueDateText + 'T00:00:00');
-        if (Number.isNaN(due.getTime())) return;
-        const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
-
-        if (diff <= 2) {
+        const schedule = buildCustomerSchedule(c);
+        const partial = partialInstallmentInfo(c);
+        const addReminder = ({ dateText, amount, type, titlePrefix, always = false, amountLabel = 'المطلوب', dateLabel = 'التاريخ' }) => {
+          if (!dateText) return;
+          const due = new Date(dateText + 'T00:00:00');
+          if (Number.isNaN(due.getTime())) return;
+          const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
+          if (diff > 2 && !always) return;
           const timing = diff < 0
             ? `متأخر ${Math.abs(diff)} يوم`
             : diff === 0 ? 'ميعاده اليوم'
             : diff === 1 ? 'ميعاده بكره'
-            : 'ميعاده بعد يومين';
+            : diff === 2 ? 'ميعاده بعد يومين'
+            : `ميعاده بعد ${diff} يوم`;
           reminders.push({
             diff,
-            type: 'قسط عميل',
-            title: `${diff < 0 ? 'قسط متأخر' : 'قسط مستحق'}: ${c.name}`,
-            desc: `${timing} | تاريخ الاستحقاق: ${dueDateText} | المطلوب: ${c.monthlyAmount.toLocaleString()} ج.م | هاتف: ${c.phone}`,
+            type,
+            title: `${titlePrefix}: ${c.name}`,
+            desc: `${timing} | ${dateLabel}: ${dateText} | ${amountLabel}: ${amount.toLocaleString()} ج.م | هاتف: ${c.phone}`,
             urgent: diff <= 0,
             action: () => {
               navigateTab('installments');
@@ -4492,13 +4784,44 @@
               openCustomerProfile(c.id);
             }
           });
+        };
+
+        if (partial?.expectedDate) {
+          const due = new Date(partial.expectedDate + 'T00:00:00');
+          const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
+          addReminder({
+            dateText: partial.expectedDate,
+            amount: partial.remaining,
+            type: 'باقي قسط',
+            titlePrefix: diff < 0
+              ? `باقي قسط ${formatInstallmentMonth(partial.entry.date)} متأخر على`
+              : `تذكير بباقي قسط ${formatInstallmentMonth(partial.entry.date)} على`,
+            always: true,
+            amountLabel: 'المتبقي',
+            dateLabel: 'ميعاد التسديد المتوقع'
+          });
+        }
+
+        const regularIndex = schedule.findIndex((entry, index) =>
+          !entry.paid && entry.date && index !== partial?.index);
+        if (regularIndex >= 0) {
+          const entry = schedule[regularIndex];
+          const due = new Date(entry.date + 'T00:00:00');
+          const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
+          addReminder({
+            dateText: entry.date,
+            amount: installmentEntryBalance(c, entry, regularIndex, schedule.length),
+            type: 'قسط عميل',
+            titlePrefix: diff < 0 ? 'قسط متأخر' : 'قسط مستحق'
+          });
         }
       });
       reminders.sort((a, b) => a.diff - b.diff);
 
       const badge = document.getElementById('urgentBadgeCount');
-      const overdueReminders = reminders.filter((reminder) => reminder.diff < 0);
-      const upcomingReminders = reminders.filter((reminder) => reminder.diff >= 0 && reminder.diff <= 2);
+      const overdueReminders = reminders.filter((reminder) => reminder.type !== 'باقي قسط' && reminder.diff < 0);
+      const upcomingReminders = reminders.filter((reminder) => reminder.type !== 'باقي قسط' && reminder.diff >= 0 && reminder.diff <= 2);
+      const waitingPartialReminders = reminders.filter((reminder) => reminder.type === 'باقي قسط');
 
       if (reminders.length > 0) {
         badge.innerText = reminders.length;
@@ -4545,6 +4868,7 @@
 
       renderReminderSection('الأقساط المتأخرة', overdueReminders, 'لا توجد أقساط متأخرة', 'notification-section-overdue');
       renderReminderSection('أقساط اقترب موعدها خلال يومين', upcomingReminders, 'لا توجد أقساط اقترب موعدها', 'notification-section-upcoming');
+      renderReminderSection('أقساط مدفوعة غير كاملة', waitingPartialReminders, 'لا توجد أقساط مدفوعة غير كاملة', 'notification-section-upcoming');
 
       if (triggerImmediatePopups && reminders.length > 0) {
         reminders.forEach((r, i) => {
@@ -4563,12 +4887,29 @@
       document.getElementById('notificationsDrawer').classList.add('hidden');
     }
 
+    function enhanceDatePickers() {
+      document.querySelectorAll('input[type="date"]').forEach((input) => {
+        if (input.dataset.calendarOnly === 'true') return;
+        input.dataset.calendarOnly = 'true';
+        input.style.cursor = 'pointer';
+        const openCalendar = () => {
+          try { input.showPicker?.(); } catch (error) { /* Native picker unavailable. */ }
+        };
+        input.addEventListener('click', openCalendar);
+        input.addEventListener('focus', openCalendar);
+        input.addEventListener('keydown', (event) => {
+          if (!['Tab', 'Escape'].includes(event.key)) event.preventDefault();
+        });
+        input.addEventListener('paste', (event) => event.preventDefault());
+      });
+    }
     function bootstrapSystem() {
       renderAll(false);
     }
     window.addEventListener('DOMContentLoaded', () => {
       initColorTheme();
       setupFieldValidation();
+      enhanceDatePickers();
       startLiveClock();
       verifyAuthSession();
     });
