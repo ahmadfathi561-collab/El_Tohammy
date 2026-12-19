@@ -2119,6 +2119,84 @@
       opacity: 1 !important;
     }
 
+    /* ============================================================
+       Same visibility guarantee for every other table's actions:
+       installments (ملف المندوب / دفع / تعديل / حذف),
+       treasury (إلغاء), loans (سداد / تراجع / حذف).
+       CSS only: no option, handler, data or procedure changes.
+       ============================================================ */
+    #tabView-installments .overflow-x-auto,
+    #tabView-treasury .overflow-x-auto,
+    #tabView-loans .overflow-x-auto {
+      overflow-x: auto !important;
+      scrollbar-width: thin;
+      scrollbar-color: #8b5cf6 rgba(255,255,255,.14);
+    }
+    #tabView-installments thead th:last-child,
+    #tabView-installments tbody td:last-child,
+    #tabView-treasury thead th:last-child,
+    #tabView-treasury tbody td:last-child,
+    #tabView-loans thead th:last-child,
+    #tabView-loans tbody td:last-child {
+      position: sticky !important;
+      left: 0;
+      z-index: 4;
+      text-align: center !important;
+      white-space: nowrap;
+      box-shadow: 14px 0 24px -18px rgba(0,0,0,.85);
+    }
+    #tabView-installments thead th:last-child,
+    #tabView-installments tbody td:last-child { min-width: 252px; }
+    #tabView-treasury thead th:last-child,
+    #tabView-treasury tbody td:last-child { min-width: 92px; }
+    #tabView-loans thead th:last-child,
+    #tabView-loans tbody td:last-child { min-width: 196px; }
+    html.dark #tabView-installments tbody td:last-child,
+    html.dark #tabView-treasury tbody td:last-child,
+    html.dark #tabView-loans tbody td:last-child {
+      background: linear-gradient(180deg, rgba(58,38,128,.98), rgba(24,17,74,.98)) !important;
+    }
+    html.dark #tabView-installments tbody tr:hover td:last-child,
+    html.dark #tabView-treasury tbody tr:hover td:last-child,
+    html.dark #tabView-loans tbody tr:hover td:last-child {
+      background: linear-gradient(180deg, rgba(88,52,168,.99), rgba(38,24,102,.99)) !important;
+    }
+    html:not(.dark) #tabView-installments tbody td:last-child,
+    html:not(.dark) #tabView-treasury tbody td:last-child,
+    html:not(.dark) #tabView-loans tbody td:last-child {
+      background: linear-gradient(180deg, #ffffff, #ede9fe) !important;
+    }
+    html:not(.dark) #tabView-installments tbody tr:hover td:last-child,
+    html:not(.dark) #tabView-treasury tbody tr:hover td:last-child,
+    html:not(.dark) #tabView-loans tbody tr:hover td:last-child {
+      background: linear-gradient(180deg, #ffffff, #ddd6fe) !important;
+    }
+    #customersTableRows td:last-child button,
+    #expensesTableRows td:last-child button,
+    #loansTableRows td:last-child button {
+      display: inline-flex !important;
+      align-items: center; justify-content: center; gap: 6px;
+      min-width: 42px; min-height: 42px;
+      margin: 2px !important;
+      font-weight: 900 !important;
+      white-space: nowrap;
+    }
+    @media (max-width: 820px) {
+      #tabView-installments thead th:last-child,
+      #tabView-installments tbody td:last-child,
+      #tabView-treasury thead th:last-child,
+      #tabView-treasury tbody td:last-child,
+      #tabView-loans thead th:last-child,
+      #tabView-loans tbody td:last-child {
+        position: static !important;
+        min-width: 0;
+        box-shadow: none;
+      }
+      #customersTableRows td:last-child,
+      #expensesTableRows td:last-child,
+      #loansTableRows td:last-child { display: flex !important; flex-wrap: wrap; }
+    }
+
   </style>
 </head>
 
@@ -2461,6 +2539,161 @@
           </button>
           <button type="button" onclick="closeCustomerProfileModal()" class="btn-close-modal px-5 py-2.5 rounded-xl text-xs transition">إغلاق</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: إحصائيات الأقساط والعملاء -->
+  <div id="installmentStatsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[700] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="glass-panel max-w-3xl w-full rounded-3xl p-6 border border-cyan-500/30 shadow-2xl shadow-cyan-950/60 relative my-auto max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl font-black">
+            <i class="fa-solid fa-chart-column"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-white">إحصائيات الأقساط والعملاء</h3>
+            <div class="text-xs text-slate-300 font-bold mt-0.5">إجمالي جميع عملاء التقسيط المسجلين في النظام</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeInstallmentStatsModal()" aria-label="إغلاق الإحصائيات" class="text-slate-300 hover:text-white p-2 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 py-4 space-y-5 flex-1 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/5">
+            <span class="text-[11px] text-slate-300 block font-bold">إجمالي المبلغ المباع به المكن كامل</span>
+            <span id="statsGrossTotalAmount" class="text-lg sm:text-xl font-black font-mono text-white mt-1 block">0 ج.م</span>
+            <span class="text-[11px] text-slate-300 block font-bold mt-1">شامل المقدمات المدفوعة</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/20">
+            <span class="text-[11px] text-emerald-300 block font-bold">إجمالي المحصل من الأقساط</span>
+            <span id="statsCollectedInstallments" class="text-lg sm:text-xl font-black font-mono text-emerald-400 mt-1 block">0 ج.م</span>
+            <span class="text-[11px] text-slate-300 block font-bold mt-1">من دفعات الأقساط المسجلة فقط</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/20">
+            <span class="text-[11px] text-amber-300 block font-bold">إجمالي المتبقي لسداد جميع العملاء</span>
+            <span id="statsRemainingAmount" class="text-lg sm:text-xl font-black font-mono text-amber-400 mt-1 block">0 ج.م</span>
+            <span class="text-[11px] text-slate-300 block font-bold mt-1">المطلوب تحصيله من الأقساط المتبقية</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/5">
+            <span class="text-[11px] text-slate-300 block font-bold">إجمالي المقدمات المحصلة</span>
+            <span id="statsDownPayments" class="text-base sm:text-lg font-black font-mono text-white mt-1 block">0 ج.م</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/5">
+            <span class="text-[11px] text-slate-300 block font-bold">إجمالي مبلغ التقسيط بعد المقدم</span>
+            <span id="statsFinancedTotalAmount" class="text-base sm:text-lg font-black font-mono text-white mt-1 block">0 ج.م</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/5">
+            <span class="text-[11px] text-slate-300 block font-bold">عدد عملاء التقسيط</span>
+            <span id="statsCustomersCount" class="text-base sm:text-lg font-black font-mono text-white mt-1 block">0</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/5">
+            <span class="text-[11px] text-slate-300 block font-bold">لسه عليهم متبقي / خالصين</span>
+            <span id="statsCustomersStatus" class="text-base sm:text-lg font-black font-mono text-white mt-1 block">0 / 0</span>
+          </div>
+        </div>
+
+
+        <div class="p-4 rounded-2xl bg-slate-900/60 border border-white/5 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <h4 class="font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-calendar-days text-cyan-400"></i>
+              <span>عدد العملاء حسب الشهور المتبقية</span>
+            </h4>
+            <span class="text-[11px] text-slate-300 font-bold">من 1 إلى 12 شهر</span>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+            <button type="button" id="statsRemainingMonthsBtn1" onclick="showInstallmentStatsCustomers(1)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 1 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 1 شهر</span>
+              <span id="statsRemainingMonths1" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn2" onclick="showInstallmentStatsCustomers(2)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 2 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 2 شهر</span>
+              <span id="statsRemainingMonths2" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn3" onclick="showInstallmentStatsCustomers(3)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 3 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 3 شهر</span>
+              <span id="statsRemainingMonths3" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn4" onclick="showInstallmentStatsCustomers(4)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 4 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 4 شهر</span>
+              <span id="statsRemainingMonths4" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn5" onclick="showInstallmentStatsCustomers(5)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 5 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 5 شهر</span>
+              <span id="statsRemainingMonths5" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn6" onclick="showInstallmentStatsCustomers(6)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 6 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 6 شهر</span>
+              <span id="statsRemainingMonths6" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn7" onclick="showInstallmentStatsCustomers(7)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 7 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 7 شهر</span>
+              <span id="statsRemainingMonths7" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn8" onclick="showInstallmentStatsCustomers(8)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 8 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 8 شهر</span>
+              <span id="statsRemainingMonths8" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn9" onclick="showInstallmentStatsCustomers(9)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 9 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 9 شهر</span>
+              <span id="statsRemainingMonths9" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn10" onclick="showInstallmentStatsCustomers(10)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 10 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 10 شهر</span>
+              <span id="statsRemainingMonths10" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn11" onclick="showInstallmentStatsCustomers(11)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 11 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 11 شهر</span>
+              <span id="statsRemainingMonths11" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+            <button type="button" id="statsRemainingMonthsBtn12" onclick="showInstallmentStatsCustomers(12)" aria-pressed="false" title="عرض أسماء العملاء اللي لسه عليهم 12 شهر" class="p-3 rounded-2xl bg-slate-900/80 border border-white/5 text-center transition hover:border-cyan-400/60 cursor-pointer">
+              <span class="text-[11px] text-slate-300 block font-bold">لسه عليه 12 شهر</span>
+              <span id="statsRemainingMonths12" class="text-lg font-black font-mono text-white mt-1 block">0</span>
+              <span class="text-[11px] text-slate-300 block font-bold">عميل</span>
+            </button>
+          </div>
+          <p id="statsRemainingMonthsOver12" class="hidden text-[11px] text-amber-300 font-bold"></p>
+          <p class="text-[11px] text-slate-300 font-bold">دوس على أي خانة عشان تشوف أسماء العملاء اللي لسه عليهم نفس عدد الشهور.</p>
+          <div id="statsMonthCustomersPanel" class="hidden rounded-2xl bg-slate-900/80 border border-cyan-500/20 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-3">
+              <h5 id="statsMonthCustomersTitle" class="font-black text-white text-sm">أسماء العملاء</h5>
+              <span id="statsMonthCustomersCount" class="text-[11px] font-mono font-black text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full">0 عميل</span>
+            </div>
+            <div id="statsMonthCustomersList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900/60 border border-white/5 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-bold text-slate-200">نسبة تحصيل مبلغ التقسيط بعد المقدم</span>
+            <span id="statsCollectionPercentage" class="font-mono font-black text-cyan-300">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-white/5">
+            <div id="statsCollectionProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <p class="text-[11px] text-slate-300 font-bold leading-6">إجمالي البيع الكامل = المقدمات المحصلة + إجمالي مبلغ التقسيط بعد المقدم. والمحصل من الأقساط محسوب من دفعات الأقساط المسجلة لكل عميل، والمتبقي هو مجموع المتبقي المسجل على جميع العملاء.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-4 border-t border-white/10 shrink-0">
+        <button type="button" onclick="closeInstallmentStatsModal()" class="btn-close-modal px-5 py-2.5 rounded-xl text-xs transition">إغلاق</button>
       </div>
     </div>
   </div>
@@ -3087,6 +3320,9 @@
             </div>
             <button type="button" onclick="checkInstallmentRepair({ manual: true })" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-xl font-extrabold whitespace-nowrap transition">
               <i class="fa-solid fa-screwdriver-wrench ml-1"></i> فحص وإصلاح قسمة الأقساط
+            </button>
+            <button type="button" onclick="openInstallmentStatsModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-3.5 py-2 rounded-xl font-extrabold whitespace-nowrap transition">
+              <i class="fa-solid fa-chart-column ml-1"></i> إحصائيات الأقساط
             </button>
             <span id="customersCountBadge" class="bg-slate-900 border border-white/10 text-slate-200 text-xs px-3.5 py-1 rounded-full font-bold font-mono whitespace-nowrap">0 عميل</span>
           </div>
@@ -5160,6 +5396,104 @@
       document.getElementById('custFinancedAmount').innerText = '0 ج.م';
       const result = await queueCloudOperation('insert_contract', { row, clientMutationId: id });
       reportCloudResult(result, 'تمت إضافة عميل التقسيط', `تم تسجيل العميل ${name} بنجاح.`);
+    }
+
+    function formatStatsMoney(amount) {
+      return `${(Number(amount) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ج.م`;
+    }
+    function openInstallmentStatsModal() {
+      const customers = Array.isArray(store.data.customers) ? store.data.customers : [];
+      let financedTotal = 0;
+      let downPayments = 0;
+      let collectedInstallments = 0;
+      let remainingTotal = 0;
+      let customersWithRemaining = 0;
+      const customersByRemainingMonths = Array(13).fill(0);
+      let customersOver12Months = 0;
+
+      customers.forEach((customer) => {
+        financedTotal += Number(customer.totalAmount) || 0;
+        downPayments += Number(customer.downPayment) || 0;
+        remainingTotal += Math.max(Number(customer.remainingAmount) || 0, 0);
+        if ((Number(customer.remainingAmount) || 0) > 0) {
+          customersWithRemaining += 1;
+          const remainingMonths = getInstallmentCounts(customer).remainingCount;
+          if (remainingMonths >= 1 && remainingMonths <= 12) {
+            customersByRemainingMonths[remainingMonths] += 1;
+          } else if (remainingMonths > 12) {
+            customersOver12Months += 1;
+          }
+        }
+        collectedInstallments += (Array.isArray(customer.history) ? customer.history : [])
+          .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0);
+      });
+
+      const grossTotal = financedTotal + downPayments;
+      const collectionPercentage = financedTotal > 0
+        ? Math.min(100, Math.max(0, (collectedInstallments / financedTotal) * 100))
+        : 0;
+
+      document.getElementById('statsGrossTotalAmount').innerText = formatStatsMoney(grossTotal);
+      document.getElementById('statsCollectedInstallments').innerText = formatStatsMoney(collectedInstallments);
+      document.getElementById('statsRemainingAmount').innerText = formatStatsMoney(remainingTotal);
+      document.getElementById('statsDownPayments').innerText = formatStatsMoney(downPayments);
+      document.getElementById('statsFinancedTotalAmount').innerText = formatStatsMoney(financedTotal);
+      document.getElementById('statsCustomersCount').innerText = customers.length.toLocaleString('en-US');
+      document.getElementById('statsCustomersStatus').innerText = `${customersWithRemaining.toLocaleString('en-US')} / ${(customers.length - customersWithRemaining).toLocaleString('en-US')}`;
+      document.getElementById('statsCollectionPercentage').innerText = `${collectionPercentage.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+      document.getElementById('statsCollectionProgressBar').style.width = `${collectionPercentage}%`;
+      for (let months = 1; months <= 12; months += 1) {
+        document.getElementById(`statsRemainingMonths${months}`).innerText = customersByRemainingMonths[months].toLocaleString('en-US');
+      }
+      const over12Element = document.getElementById('statsRemainingMonthsOver12');
+      over12Element.innerText = customersOver12Months > 0
+        ? `وفيه ${customersOver12Months.toLocaleString('en-US')} عميل لسه عليه أكثر من 12 شهر.`
+        : '';
+      over12Element.classList.toggle('hidden', customersOver12Months === 0);
+      document.getElementById('statsMonthCustomersPanel').classList.add('hidden');
+      document.getElementById('statsMonthCustomersList').innerHTML = '';
+      for (let months = 1; months <= 12; months += 1) {
+        const monthButton = document.getElementById(`statsRemainingMonthsBtn${months}`);
+        monthButton.setAttribute('aria-pressed', 'false');
+        monthButton.style.borderColor = '';
+        monthButton.style.boxShadow = '';
+      }
+      document.getElementById('installmentStatsModal').classList.remove('hidden');
+    }
+    function showInstallmentStatsCustomers(months) {
+      const customers = (Array.isArray(store.data.customers) ? store.data.customers : [])
+        .filter((customer) => (Number(customer.remainingAmount) || 0) > 0
+          && getInstallmentCounts(customer).remainingCount === months)
+        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+
+      for (let month = 1; month <= 12; month += 1) {
+        const monthButton = document.getElementById(`statsRemainingMonthsBtn${month}`);
+        const selected = month === months;
+        monthButton.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        monthButton.style.borderColor = selected ? '#22d3ee' : '';
+        monthButton.style.boxShadow = selected ? '0 0 0 2px rgba(34,211,238,.45)' : '';
+      }
+
+      document.getElementById('statsMonthCustomersTitle').innerText = `العملاء اللي لسه عليهم ${months} شهر`;
+      document.getElementById('statsMonthCustomersCount').innerText = `${customers.length.toLocaleString('en-US')} عميل`;
+      document.getElementById('statsMonthCustomersList').innerHTML = customers.length
+        ? customers.map((customer) => `
+          <button type="button" onclick="openCustomerProfile('${customer.id}')" title="فتح ملف العميل" class="w-full text-right p-3 rounded-xl bg-slate-950/60 border border-white/5 hover:border-cyan-400/50 transition">
+            <span class="flex items-center justify-between gap-3">
+              <span class="font-black text-white text-sm">${escapeHtml(customer.name || 'بدون اسم')}</span>
+              <span class="text-[11px] font-mono font-bold text-slate-300" dir="ltr">${escapeHtml(customer.phone || '')}</span>
+            </span>
+            <span class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[11px] font-bold text-slate-300">
+              <span>القسط الشهري: <strong class="text-cyan-300 font-mono">${formatStatsMoney(customer.monthlyAmount)}</strong></span>
+              <span>المتبقي: <strong class="text-amber-300 font-mono">${formatStatsMoney(customer.remainingAmount)}</strong></span>
+              <span>القسط القادم: <strong class="text-white font-mono">${escapeHtml(getCustomerDueDate(customer) || '---')}</strong></span>
+            </span>
+          </button>`).join('')
+        : `<div class="text-center p-4 text-slate-300 font-bold">مفيش عملاء لسه عليهم ${months} شهر.</div>`;
+      document.getElementById('statsMonthCustomersPanel').classList.remove('hidden');
+    }
+    function closeInstallmentStatsModal() {
+      document.getElementById('installmentStatsModal').classList.add('hidden');
     }
     function openCustomerProfile(custId) {
       const cust = store.data.customers.find(c => c.id === custId);
