@@ -4350,6 +4350,13 @@
     // أو التي دُفع فيها القسط الصحيح فحسبه النظام زيادةً على القسط المسجل ورحّل
     // الفرق إلى القسط التالي. لا يتم أي تعديل قبل عرض العملاء المتأثرين والتأكيد.
     const INSTALLMENT_REPAIR_JOURNAL_PREFIX = 'el_tohammy_installment_repair_v1_';
+    // فادي تعامله مختلف، فلا يدخل في فحص أو تنفيذ إصلاح قسمة الأقساط نهائيًا.
+    const INSTALLMENT_REPAIR_EXCLUDED_NAME_TOKENS = ['فادي'];
+    function repairIsExcludedCustomer(customerOrName) {
+      const name = typeof customerOrName === 'string' ? customerOrName : customerOrName?.name;
+      const tokens = normalizeCustomerSearchText(name || '').split(' ').filter(Boolean);
+      return INSTALLMENT_REPAIR_EXCLUDED_NAME_TOKENS.some((token) => tokens.includes(token));
+    }
     // حالات مؤكدة من صاحب المعرض، تُضبط كما هي حتى لو كان القسط أو الجدول مسجلًا غلط.
     const KNOWN_INSTALLMENT_REPAIRS = [
       {
@@ -4534,6 +4541,7 @@
       return new Date(`${dateText}T12:00:00`).toISOString();
     }
     function repairBuildPlan(customer) {
+      if (repairIsExcludedCustomer(customer)) return null;
       const scheduleLength = Array.isArray(customer.scheduleDates) ? customer.scheduleDates.length : 0;
       const count = Math.max(0, Number(customer.durationMonths) || scheduleLength);
       const oldTotal = repairRoundMoney(customer.totalAmount);
@@ -4821,6 +4829,8 @@
       return lines;
     }
     function showInstallmentRepairModal(plans, { resume = false, missingKnownNames = [] } = {}) {
+      plans = (plans || []).filter((plan) => !repairIsExcludedCustomer(plan.name));
+      if (!plans.length) return;
       document.getElementById('installmentRepairOverlay')?.remove();
       const overlay = document.createElement('div');
       overlay.id = 'installmentRepairOverlay';
@@ -4943,6 +4953,8 @@
       );
     }
     async function applyInstallmentRepairPlans(selectedPlans, resume = false) {
+      selectedPlans = (selectedPlans || []).filter((plan) => !repairIsExcludedCustomer(plan.name));
+      if (!selectedPlans.length) return;
       if (installmentRepairInProgress) return;
       if (!supabaseClient || !currentUser) {
         notifyCloud('تعذر الإصلاح', 'سجل الدخول أولًا ثم حاول مرة أخرى.', 'error');
@@ -4961,7 +4973,7 @@
         let plans;
         if (resume && journal) {
           const selectedIds = new Set(selectedPlans.map((plan) => plan.customerId));
-          plans = journal.plans.filter((plan) => selectedIds.has(plan.customerId) && !plan.done);
+          plans = journal.plans.filter((plan) => selectedIds.has(plan.customerId) && !plan.done && !repairIsExcludedCustomer(plan.name));
           // مزامنة تقدم الخطة مع ما وصل فعليًا إلى السحابة قبل أي استكمال.
           for (const plan of plans) {
             const customer = store.data.customers.find((item) => item.id === plan.customerId);
@@ -5139,7 +5151,12 @@
         if (manual) notifyCloud('انتظر اكتمال المزامنة', 'يوجد عمليات لم تُرفع إلى السحابة بعد، لذلك لم يتم فحص الأقساط الآن.', 'warning');
         return;
       }
-      const journal = repairReadJournal();
+      let journal = repairReadJournal();
+      if (journal?.plans?.some((plan) => repairIsExcludedCustomer(plan.name))) {
+        journal.plans = journal.plans.filter((plan) => !repairIsExcludedCustomer(plan.name));
+        if (journal.plans.length) repairWriteJournal(journal);
+        else { repairClearJournal(); journal = null; }
+      }
       if (journal?.plans?.some((plan) => !plan.done)) {
         showInstallmentRepairModal(journal.plans, { resume: true });
         return;
