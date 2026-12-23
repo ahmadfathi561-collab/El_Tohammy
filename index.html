@@ -1227,16 +1227,15 @@
       .bike-visual svg { width: 210px; height: 112px; }
     }
 
-    #installmentRepairOverlay, #installmentRepairProgressOverlay {
+    #targetedInstallmentCorrectionProgressOverlay {
       background: rgba(18,11,56,.78) !important;
     }
-    #installmentRepairOverlay > div, #installmentRepairProgressOverlay > div {
+    #targetedInstallmentCorrectionProgressOverlay > div {
       border: 1.5px solid #c4b5fd !important;
       border-radius: 26px !important;
       background: linear-gradient(150deg,#ffffff,#f5f2ff) !important;
       box-shadow: 0 40px 90px -38px rgba(30,16,82,.85) !important;
     }
-    #installmentRepairOverlay input[type="checkbox"] { accent-color: #6d28ff !important; }
 
 
     /* ============================================================
@@ -1932,31 +1931,20 @@
     }
     html:not(.dark) #authScreen button[onclick*="togglePassVisibility"] { color: #4c1d95 !important; }
 
-    /* Installment repair dialog follows the selected mode */
-    html.dark #installmentRepairOverlay > div,
-    html.dark #installmentRepairProgressOverlay > div {
+    /* Targeted installment correction progress follows the selected mode */
+    html.dark #targetedInstallmentCorrectionProgressOverlay > div {
       background:
         linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 38%, rgba(124,58,237,.14)),
         linear-gradient(155deg, rgba(42,28,105,.97), rgba(13,11,48,.98)) !important;
       border-color: rgba(255,255,255,.34) !important;
       color: #ffffff !important;
     }
-    html.dark #installmentRepairOverlay p,
-    html.dark #installmentRepairOverlay label div,
-    html.dark #installmentRepairProgressOverlay p { color: #ede9fe !important; font-weight: 800 !important; }
-    html.dark #installmentRepairOverlay label {
-      background: rgba(255,255,255,.09) !important;
-      border-color: rgba(255,255,255,.24) !important;
-      color: #fff !important;
-    }
-    html:not(.dark) #installmentRepairOverlay > div,
-    html:not(.dark) #installmentRepairProgressOverlay > div {
+    html.dark #targetedInstallmentCorrectionProgressOverlay p { color: #ede9fe !important; font-weight: 800 !important; }
+    html:not(.dark) #targetedInstallmentCorrectionProgressOverlay > div {
       background: linear-gradient(150deg,#ffffff,#ede9fe) !important;
       border-color: #b7a6ea !important; color: #17122e !important;
     }
-    html:not(.dark) #installmentRepairOverlay p,
-    html:not(.dark) #installmentRepairOverlay label div,
-    html:not(.dark) #installmentRepairProgressOverlay p { color: #332b57 !important; font-weight: 800 !important; }
+    html:not(.dark) #targetedInstallmentCorrectionProgressOverlay p { color: #332b57 !important; font-weight: 800 !important; }
 
     button:disabled { opacity: .78 !important; }
     @media (max-width: 820px) {
@@ -2146,7 +2134,7 @@
       box-shadow: 14px 0 24px -18px rgba(0,0,0,.85);
     }
     #tabView-installments thead th:last-child,
-    #tabView-installments tbody td:last-child { min-width: 252px; }
+    #tabView-installments tbody td:last-child { min-width: 348px; }
     #tabView-treasury thead th:last-child,
     #tabView-treasury tbody td:last-child { min-width: 92px; }
     #tabView-loans thead th:last-child,
@@ -2196,6 +2184,47 @@
       #expensesTableRows td:last-child,
       #loansTableRows td:last-child { display: flex !important; flex-wrap: wrap; }
     }
+
+    /* Manual per-customer installment repair: clear in both themes */
+    #customersTableRows button[onclick^="openManualCustomerRepairModal"],
+    #profManualRepairBtn {
+      background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.04) 48%, rgba(146,64,14,.22)), linear-gradient(120deg, #f59e0b, #d97706 58%, #b45309) !important;
+      border: 1px solid rgba(253,230,138,.9) !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 14px 28px -18px rgba(217,119,6,.95) !important;
+    }
+    #customersTableRows button[onclick^="openManualCustomerRepairModal"] i,
+    #profManualRepairBtn i { color: #ffffff !important; }
+    #manualCustomerRepairModal input {
+      font-weight: 900 !important;
+    }
+    html:not(.dark) #manualCustomerRepairModal .glass-panel {
+      background: linear-gradient(150deg, #ffffff, #ede9fe) !important;
+      color: #17122e !important;
+    }
+    html:not(.dark) #manualCustomerRepairModal label,
+    html:not(.dark) #manualCustomerRepairModal .manual-repair-note,
+    html:not(.dark) #manualRepairPreview {
+      color: #332b57 !important;
+      font-weight: 800 !important;
+    }
+    html:not(.dark) #manualCustomerRepairModal input {
+      background: linear-gradient(180deg, #ffffff, #f1edff) !important;
+      border-color: #b7a6ea !important;
+      color: #17122e !important;
+    }
+    html.dark #manualRepairPreview {
+      color: #ede9fe !important;
+      font-weight: 800 !important;
+    }
+
+    /* Installment statistics: coloured figures stay bold and readable in light mode too */
+    html:not(.dark) #installmentStatsModal .text-emerald-300,
+    html:not(.dark) #installmentStatsModal .text-emerald-400 { color: #047857 !important; }
+    html:not(.dark) #installmentStatsModal .text-amber-300,
+    html:not(.dark) #installmentStatsModal .text-amber-400 { color: #b45309 !important; }
+    html:not(.dark) #installmentStatsModal .text-cyan-300,
+    html:not(.dark) #installmentStatsModal .text-cyan-400 { color: #6d28d9 !important; }
 
   </style>
 </head>
@@ -2439,6 +2468,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <button id="profManualRepairBtn" onclick="openManualCustomerRepairModal(currentViewingCustId)" class="px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1">
+            <i class="fa-solid fa-screwdriver-wrench"></i> إصلاح
+          </button>
           <button onclick="openEditCustomerModal(currentViewingCustId)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1">
             <i class="fa-solid fa-user-pen"></i> تعديل
           </button>
@@ -2545,7 +2577,7 @@
 
 
   <!-- MODAL: إحصائيات الأقساط والعملاء -->
-  <div id="installmentStatsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[700] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <div id="installmentStatsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[690] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="glass-panel max-w-3xl w-full rounded-3xl p-6 border border-cyan-500/30 shadow-2xl shadow-cyan-950/60 relative my-auto max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
         <div class="flex items-center gap-3">
@@ -2770,6 +2802,88 @@
     </div>
   </div>
 
+
+
+  <!-- MODAL: إصلاح حساب عميل التقسيط يدويًا -->
+  <div id="manualCustomerRepairModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[780] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-5 sm:p-6 border border-amber-500/40 shadow-2xl shadow-amber-950/60 relative my-auto max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2 text-amber-400 font-black text-base">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          <span>إصلاح حساب العميل</span>
+        </div>
+        <button type="button" onclick="closeManualCustomerRepairModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleManualCustomerRepairSubmit(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="manualRepairCustId" />
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5">
+          <div class="font-black text-white text-sm">العميل: <span id="manualRepairCustomerName">---</span></div>
+          <p class="manual-repair-note text-[11px] text-slate-300 font-bold leading-6 mt-1">
+            اكتب الأرقام الصحيحة بنفسك. سعر المكنة = المقدم + إجمالي التقسيط، والمسدد + المتبقي = إجمالي التقسيط.
+            المقدم لا يُحسب ضمن المسدد من الأقساط. عند التنفيذ سيُعاد بناء جدول الأقساط، وسجل الدفعات عند الحاجة، على الأرقام دي فقط.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">إجمالي سعر المكنة على العميل قبل المقدم (ج.م)</label>
+            <input required id="manualRepairGrossTotal" oninput="updateManualCustomerRepairPreview('gross')" type="number" min="0.01" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">المقدم المدفوع (ج.م)</label>
+            <input required id="manualRepairDownPayment" oninput="updateManualCustomerRepairPreview('down')" type="number" min="0" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">إجمالي مبلغ التقسيط بعد المقدم (ج.م)</label>
+            <input required id="manualRepairFinancedTotal" oninput="updateManualCustomerRepairPreview('financed')" type="number" min="0.01" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">القسط الشهري (ج.م)</label>
+            <input required id="manualRepairMonthly" oninput="updateManualCustomerRepairPreview('monthly')" type="number" min="0.01" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">مدة التقسيط (شهور)</label>
+            <input required id="manualRepairDurationMonths" oninput="updateManualCustomerRepairPreview('duration')" type="number" min="1" max="60" step="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">تاريخ أول قسط في الجدول</label>
+            <input required id="manualRepairFirstDueDate" oninput="updateManualCustomerRepairPreview('firstDue')" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">إجمالي المسدد من الأقساط (ج.م)</label>
+            <input required id="manualRepairPaidAmount" oninput="updateManualCustomerRepairPreview('paid')" type="number" min="0" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">المتبقي على العميل (ج.م)</label>
+            <input required id="manualRepairRemainingAmount" oninput="updateManualCustomerRepairPreview('remaining')" type="number" min="0" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-200 mb-1">تاريخ استحقاق باقي القسط الجزئي — لو فيه قسط مدفوع جزئيًا</label>
+            <input id="manualRepairPartialExpectedDate" oninput="updateManualCustomerRepairPreview('partialExpected')" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none transition font-mono" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="calculateManualRepairMonthlyFromTotal()" class="px-3.5 py-2 rounded-xl text-[11px] font-black bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 transition">
+            احسب القسط = إجمالي التقسيط ÷ المدة
+          </button>
+          <button type="button" onclick="calculateManualRepairTotalFromMonthly()" class="px-3.5 py-2 rounded-xl text-[11px] font-black bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 transition">
+            احسب إجمالي التقسيط = القسط × المدة
+          </button>
+        </div>
+
+        <div id="manualRepairPreview" class="rounded-2xl bg-slate-900/80 border border-white/10 p-3.5 text-[12px] leading-7 font-bold text-slate-200 whitespace-pre-line"></div>
+        <div id="manualRepairError" class="hidden rounded-2xl bg-rose-500/10 border border-rose-500/40 p-3.5 text-[12px] leading-6 font-black text-rose-300"></div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeManualCustomerRepairModal()" class="btn-close-modal px-4 py-2.5 rounded-xl text-xs transition">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl font-extrabold bg-amber-600 hover:bg-amber-500 text-white shadow-glow-emerald transition flex items-center gap-1.5">
+            <i class="fa-solid fa-screwdriver-wrench"></i> تنفيذ الإصلاح
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div id="bikeEditModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[760] flex items-center justify-center p-4">
     <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-cyan-500/30 shadow-2xl relative max-h-[92dvh] overflow-y-auto">
@@ -3318,9 +3432,6 @@
                 <i class="fa-solid fa-xmark text-xs"></i>
               </button>
             </div>
-            <button type="button" onclick="checkInstallmentRepair({ manual: true })" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-xl font-extrabold whitespace-nowrap transition">
-              <i class="fa-solid fa-screwdriver-wrench ml-1"></i> فحص وإصلاح قسمة الأقساط
-            </button>
             <button type="button" onclick="openInstallmentStatsModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-3.5 py-2 rounded-xl font-extrabold whitespace-nowrap transition">
               <i class="fa-solid fa-chart-column ml-1"></i> إحصائيات الأقساط
             </button>
@@ -4095,7 +4206,7 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      for (const closeFn of [closeSaleModal, closeEditBikeModal, closeAccountSettingsModal, closeCustomerProfileModal, closeCustomerEditModal, closeCustomPayModal, closeAppPromptModal]) {
+      for (const closeFn of [closeSaleModal, closeEditBikeModal, closeAccountSettingsModal, closeCustomerProfileModal, closeCustomerEditModal, closeManualCustomerRepairModal, closeCustomPayModal, closeAppPromptModal]) {
         try { closeFn(); } catch (_) {}
       }
       document.getElementById('notificationsDrawer')?.classList.add('hidden');
@@ -4524,7 +4635,7 @@
       } else {
         notifyCloud('مرحبًا بك', `تم تسجيل الدخول باسم ${profile.display_name || user.email}.`, 'success');
         if (!result.queued && pendingCountForCurrentUser() === 0) {
-          setTimeout(() => checkInstallmentRepair(), 900);
+          setTimeout(() => runTargetedInstallmentCorrection(), 900);
         }
       }
       return true;
@@ -5316,7 +5427,8 @@
       } else if (customer.remainingAmount <= 0) {
         paidCount = totalCount;
       } else {
-        const paidAmount = Math.max((Number(customer.totalAmount) || 0) - (Number(customer.remainingAmount) || 0), 0);
+        const paidAmount = (Array.isArray(customer.history) ? customer.history : [])
+          .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0);
         const monthlyAmount = Number(customer.monthlyAmount) || 0;
         paidCount = monthlyAmount > 0
           ? Math.min(totalCount, Math.floor((paidAmount + 0.005) / monthlyAmount))
@@ -5490,7 +5602,9 @@
             </span>
           </button>`).join('')
         : `<div class="text-center p-4 text-slate-300 font-bold">مفيش عملاء لسه عليهم ${months} شهر.</div>`;
-      document.getElementById('statsMonthCustomersPanel').classList.remove('hidden');
+      const customersPanel = document.getElementById('statsMonthCustomersPanel');
+      customersPanel.classList.remove('hidden');
+      customersPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
     function closeInstallmentStatsModal() {
       document.getElementById('installmentStatsModal').classList.add('hidden');
@@ -5500,6 +5614,10 @@
       if (!cust) return;
 
       currentViewingCustId = cust.id;
+      document.getElementById('profManualRepairBtn')?.classList.toggle(
+        'hidden',
+        targetedCorrectionIsExcludedCustomer(cust)
+      );
       document.getElementById('profCustName').innerText = cust.name;
       document.getElementById('profCustPhone').innerHTML = `<i class="fa-solid fa-phone text-[10px] text-cyan-400"></i> ${escapeHtml(cust.phone)}`;
       document.getElementById('profCustDuration').innerText = `المدة: ${escapeHtml(cust.durationText || '12 شهر')}`;
@@ -5776,7 +5894,8 @@
       // إعادة حساب القسط عند الحفظ نفسه، حتى لا يبقى قسط قديم مثل 4,335 بدل 4,350.
       const monthlyAmount = calculateInstallmentMonthly(grossTotalAmount, downPayment, durationMonths).monthlyAmount;
       if (!(monthlyAmount > 0) || monthlyAmount > totalAmount) return validationError('القسط الشهري لا يمكن أن يكون أكبر من المبلغ المتبقي للتقسيط بعد خصم المقدم.');
-      const paidSoFar = customer.totalAmount - customer.remainingAmount;
+      const paidSoFar = roundMoney((Array.isArray(customer.history) ? customer.history : [])
+        .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0));
       if (totalAmount < paidSoFar) {
         notifyCloud('إجمالي غير صحيح', `لا يمكن أن يكون الإجمالي أقل من المدفوع فعليًا (${paidSoFar.toLocaleString()} ج.م).`, 'error');
         return;
@@ -5795,7 +5914,7 @@
           date = addMonthsToDateText(oldSchedule[oldSchedule.length - 1].date, index - oldSchedule.length + 1);
         }
         if (!date) date = addMonthsToDateText(requestedNextDueDate, index - paidInstallmentsCount);
-        const fullAmount = repairFullAmount(totalAmount, monthlyAmount, index, durationMonths);
+        const fullAmount = installmentFullAmountForDuration(totalAmount, monthlyAmount, index, durationMonths);
         const oldPaidAmount = installmentEntryPaidAmount(customer, oldEntry, index, oldSchedule.length || durationMonths);
         const paidAmount = oldEntry.paid
           ? fullAmount
@@ -5804,10 +5923,10 @@
           raw: date,
           date,
           paid: Boolean(oldEntry.paid) || (paidAmount > 0 && paidAmount >= fullAmount - 0.005),
-          paid_amount: repairRoundMoney(paidAmount)
+          paid_amount: roundMoney(paidAmount)
         };
         if (!entry.paid && entry.paid_amount > 0) {
-          entry.partial_remaining = repairRoundMoney(fullAmount - entry.paid_amount);
+          entry.partial_remaining = roundMoney(fullAmount - entry.paid_amount);
           if (oldEntry.expected_date) entry.expected_date = oldEntry.expected_date;
         }
         return entry;
@@ -5827,7 +5946,7 @@
         : scheduleDates[scheduleDates.length - 1]?.date || requestedNextDueDate;
       Object.assign(customer, {
         name, phone, totalAmount,
-        remainingAmount: repairRoundMoney(totalAmount - paidSoFar),
+        remainingAmount: roundMoney(totalAmount - paidSoFar),
         monthlyAmount, durationText, durationMonths, nextDueDate, scheduleDates, bikeType, supervisor, paidDescription, downPayment
       });
       persistStore();
@@ -5869,7 +5988,9 @@
         return customer.scheduleDates.map((entry) => ({ ...entry }));
       }
       const duration = Math.max(1, Number(customer.durationMonths) || 1);
-      const paidAmount = Math.max((Number(customer.totalAmount) || 0) - (Number(customer.remainingAmount) || 0), 0);
+      const paidAmount = (Array.isArray(customer.history) && customer.history.length)
+        ? customer.history.reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0)
+        : Math.max((Number(customer.totalAmount) || 0) - (Number(customer.remainingAmount) || 0), 0);
       const paidFull = customer.monthlyAmount > 0
         ? Math.min(duration, Math.floor((paidAmount + 0.005) / customer.monthlyAmount))
         : 0;
@@ -6163,94 +6284,73 @@
       const successText = `تم استلام ${amount.toLocaleString()} ج.م من العميل ${customer.name}. ${allocationText}`;
       reportCloudResult(result, 'تم تسجيل الدفعة', successText);
     }
-    // ================= إصلاح قسمة الأقساط =================
-    // يعالج العقود التي سُجل فيها قسط شهري لا يساوي إجمالي التقسيط ÷ عدد الشهور،
-    // أو التي دُفع فيها القسط الصحيح فحسبه النظام زيادةً على القسط المسجل ورحّل
-    // الفرق إلى القسط التالي. لا يتم أي تعديل قبل عرض العملاء المتأثرين والتأكيد.
-    const INSTALLMENT_REPAIR_JOURNAL_PREFIX = 'el_tohammy_installment_repair_v1_';
-    // فادي تعامله مختلف، فلا يدخل في فحص أو تنفيذ إصلاح قسمة الأقساط نهائيًا.
+    // ================= تصحيح محدد لعميلين =================
+    // لا توجد أي واجهة أو خيار لهذا التصحيح في الموقع. عند أول تسجيل دخول بعد
+    // استبدال الملف يتم تصحيح مازن عبد السلام وسعيد عبد الغني فقط، مرة واحدة،
+    // ثم يُحفظ تأكيد الإتمام على الجهاز حتى لا تتغير بياناتهما بعد ذلك تلقائيًا.
+    // يبقى مفتاح الخطة القديم كما هو لاستكمال أي عملية بدأت قبل إلغاء الخيار.
+    const TARGETED_INSTALLMENT_CORRECTION_JOURNAL_PREFIX = 'el_tohammy_installment_repair_v1_';
+    const TARGETED_INSTALLMENT_CORRECTION_DONE_PREFIX = 'el_tohammy_targeted_installment_correction_v2_';
+    // فادي تعامله مختلف، فلا يدخل في أي تصحيح نهائيًا.
     const INSTALLMENT_REPAIR_EXCLUDED_NAME_TOKENS = ['فادي'];
-    function repairIsExcludedCustomer(customerOrName) {
+    function targetedCorrectionIsExcludedCustomer(customerOrName) {
       const name = typeof customerOrName === 'string' ? customerOrName : customerOrName?.name;
       const tokens = normalizeCustomerSearchText(name || '').split(' ').filter(Boolean);
       return INSTALLMENT_REPAIR_EXCLUDED_NAME_TOKENS.some((token) => tokens.includes(token));
     }
     // حالات مؤكدة من صاحب المعرض، تُضبط كما هي حتى لو كان القسط أو الجدول مسجلًا غلط.
-    const KNOWN_INSTALLMENT_REPAIRS = [
+    const TARGETED_INSTALLMENT_CUSTOMERS = [
+      {
+        key: 'mazen-abdelsalam',
+        name: 'مازن عبد السلام',
+        compactPrefixes: ['مازنعبدالسلام'],
+        monthlyAmount: 4350,
+        totalAmount: null,
+        dueDay: null,
+        paidMonths: [],
+        partialMonth: null,
+        partialPaidAmount: 0,
+        partialExpectedDate: null,
+        acceptedCurrentMonthlyAmounts: [4332, 4350],
+        summary: 'مازن عبد السلام: القسط الصحيح 4,350 ج.م بدل 4,332 ج.م، وإجمالي التقسيط 4,350 ج.م × مدة العقد المسجلة، مع الحفاظ على يوم الاستحقاق ومواعيد الجدول، وكتابة كل قسط مدفوع كاملًا بقيمة 4,350 ج.م حتى يكون المسدد والمتبقي محسوبين من الدفعات الصحيحة دون ترحيل فرق لقسط آخر.'
+      },
       {
         key: 'saeed-abdelghany',
         name: 'سعيد عبد الغني سعيد محمد',
         compactPrefixes: ['سعيدعبدالغني'],
         monthlyAmount: 4350,
-        totalAmount: null,
+        totalAmount: 52200,
         dueDay: 10,
+        expectedDurationMonths: 12,
         paidMonths: ['2026-08', '2026-09', '2026-10', '2026-11'],
         partialMonth: '2026-12',
         partialPaidAmount: 3000,
         partialExpectedDate: '2026-12-15',
-        summary: 'سعيد: أغسطس–نوفمبر 2026 كل قسط 4,350 ج.م مدفوع كاملًا يوم 10، ديسمبر مدفوع 3,000 ج.م فقط والمتبقي منه 1,350 ج.م مستحق 2026-12-15، وباقي الأقساط 4,350 ج.م يوم 10.'
-      },
-      {
-        key: 'mostafa-mohamed-ramadan',
-        name: 'مصطفى محمد رمضان',
-        compactPrefixes: ['مصطفيمحمدرمضان'],
-        monthlyAmount: 4650,
-        totalAmount: 55800,
-        dueDay: 5,
-        paidMonths: ['2026-09', '2026-10', '2026-11', '2026-12'],
-        partialMonth: null,
-        partialPaidAmount: 0,
-        partialExpectedDate: null,
-        summary: 'مصطفى: إجمالي التقسيط 55,800 ج.م، القسط 4,650 ج.م يوم 5 من كل شهر، وأقساط سبتمبر وأكتوبر ونوفمبر وديسمبر 2026 مدفوعة كاملة.'
-      },
-      {
-        key: 'islam-ragab-ali-abdullah',
-        name: 'إسلام رجب علي عبد الله',
-        compactPrefixes: ['اسلامرجبعليعبدالله'],
-        monthlyAmount: 4650,
-        totalAmount: null,
-        dueDay: 24,
-        paidMonths: ['2026-08', '2026-09', '2026-10', '2026-11'],
-        partialMonth: null,
-        partialPaidAmount: 0,
-        partialExpectedDate: null,
-        summary: 'إسلام: القسط 4,650 ج.م يوم 24 من كل شهر، وأقساط أغسطس وسبتمبر وأكتوبر ونوفمبر 2026 مدفوعة كاملة.'
-      },
-      {
-        key: 'mohamed-abu-el-ela',
-        name: 'محمد أبو العلا محمد أبو العلا',
-        compactPrefixes: ['محمدابوالعلامحمدابوالعلا', 'محمدابوالعلاءمحمدابوالعلاء'],
-        monthlyAmount: 4350,
-        totalAmount: 52200,
-        dueDay: null,
-        paidMonths: ['2026-08', '2026-09', '2026-10', '2026-11'],
-        partialMonth: null,
-        partialPaidAmount: 0,
-        partialExpectedDate: null,
-        summary: 'محمد أبو العلا: إجمالي التقسيط 52,200 ج.م على 12 شهر، القسط 4,350 ج.م، وأقساط أغسطس وسبتمبر وأكتوبر ونوفمبر 2026 مدفوعة كاملة، مع الحفاظ على يوم الاستحقاق المسجل في جدوله.'
+        acceptedCurrentMonthlyAmounts: [4335, 4350],
+        summary: 'سعيد عبد الغني: إجمالي التقسيط 52,200 ج.م على 12 شهر، القسط 4,350 ج.م يوم 10، أغسطس–نوفمبر 2026 مدفوعة كاملة (17,400 ج.م)، وديسمبر مدفوع منه 3,000 ج.م على الأقل؛ فيكون المسدد 20,400 ج.م والمتبقي 31,800 ج.م ما لم يكن دفع مبلغًا إضافيًا من ديسمبر بعد ذلك فيُحفظ كما هو ويُخصم من المتبقي.'
       }
     ];
-    let installmentRepairCheckedForUserId = null;
-    let installmentRepairInProgress = false;
+    let targetedInstallmentCorrectionCheckedForUserId = null;
+    let targetedInstallmentCorrectionInProgress = false;
 
-    function repairRoundMoney(value) {
+    function roundMoney(value) {
       return Math.round((Number(value) || 0) * 100) / 100;
     }
-    function repairApprox(a, b, epsilon = 0.01) {
+    function moneyApprox(a, b, epsilon = 0.01) {
       return Math.abs((Number(a) || 0) - (Number(b) || 0)) <= epsilon;
     }
-    function repairFullAmount(totalAmount, monthlyAmount, index, count) {
+    function installmentFullAmountForDuration(totalAmount, monthlyAmount, index, count) {
       if (index === count - 1) {
-        return repairRoundMoney(Math.max(totalAmount - monthlyAmount * (count - 1), 0));
+        return roundMoney(Math.max(totalAmount - monthlyAmount * (count - 1), 0));
       }
-      return repairRoundMoney(monthlyAmount);
+      return roundMoney(monthlyAmount);
     }
-    function repairKnownSpec(customer) {
+    function targetedCustomerSpec(customer) {
       const compact = normalizeCustomerSearchText(customer?.name || '').replace(/\s+/g, '');
-      return KNOWN_INSTALLMENT_REPAIRS.find((spec) =>
+      return TARGETED_INSTALLMENT_CUSTOMERS.find((spec) =>
         spec.compactPrefixes.some((prefix) => compact.startsWith(prefix))) || null;
     }
-    function repairScheduleDates(customer, count, forceDueDay = null) {
+    function targetedCorrectionScheduleDates(customer, count, forceDueDay = null) {
       const existing = buildCustomerSchedule(customer);
       const schedule = [];
       for (let index = 0; index < count; index += 1) {
@@ -6266,7 +6366,7 @@
       }
       return schedule;
     }
-    function repairSimulate(totalAmount, monthlyAmount, scheduleDates, payments) {
+    function targetedCorrectionSimulate(totalAmount, monthlyAmount, scheduleDates, payments) {
       const temp = {
         totalAmount,
         monthlyAmount,
@@ -6287,7 +6387,7 @@
           payment.expectedRemainingDate || ''
         );
         temp.scheduleDates = simulation.schedule;
-        temp.remainingAmount = repairRoundMoney(temp.remainingAmount - (Number(payment.amount) || 0));
+        temp.remainingAmount = roundMoney(temp.remainingAmount - (Number(payment.amount) || 0));
         paymentResults.push({
           allocation: simulation.allocation,
           partialRemaining: simulation.partialRemaining,
@@ -6303,12 +6403,12 @@
       return {
         schedule,
         paymentResults,
-        remainingAmount: repairRoundMoney(totalAmount - payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)),
+        remainingAmount: roundMoney(totalAmount - payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)),
         nextDueDate: firstUnpaid?.date || schedule[schedule.length - 1]?.date || ''
       };
     }
-    function repairTransformPaymentAmount(payment, oldTotal, oldMonthly, correctTotal, correctMonthly, count) {
-      const amount = repairRoundMoney(payment.paidAmount);
+    function targetedCorrectionTransformPaymentAmount(payment, oldTotal, oldMonthly, correctTotal, correctMonthly, count) {
+      const amount = roundMoney(payment.paidAmount);
       const allocation = Array.isArray(payment.allocation) ? payment.allocation : [];
       if (allocation.length) {
         const fullAllocations = allocation.filter((item) => item.after_paid);
@@ -6319,111 +6419,83 @@
           for (const item of fullAllocations) {
             const index = Math.max(0, Math.min(count - 1, (Number(item.index) || 1) - 1));
             const before = Number(item.before_paid_amount || 0);
-            oldRequired += Math.max(repairFullAmount(oldTotal, oldMonthly, index, count) - before, 0);
-            correctRequired += Math.max(repairFullAmount(correctTotal, correctMonthly, index, count) - before, 0);
+            oldRequired += Math.max(installmentFullAmountForDuration(oldTotal, oldMonthly, index, count) - before, 0);
+            correctRequired += Math.max(installmentFullAmountForDuration(correctTotal, correctMonthly, index, count) - before, 0);
           }
-          oldRequired = repairRoundMoney(oldRequired);
-          correctRequired = repairRoundMoney(correctRequired);
+          oldRequired = roundMoney(oldRequired);
+          correctRequired = roundMoney(correctRequired);
           // دفعة سُجلت بقيمة القسط القديم الكاملة: تُكتب بقيمة القسط المطلوب الصحيحة.
-          if (!partialAllocations.length && repairApprox(amount, oldRequired) && !repairApprox(oldRequired, correctRequired)) {
+          if (!partialAllocations.length && moneyApprox(amount, oldRequired) && !moneyApprox(oldRequired, correctRequired)) {
             return correctRequired;
           }
           // دفعة بقيمة القسط الصحيح لكن النظام رحّل الفرق للقسط التالي: المبلغ نفسه صحيح.
-          if (partialAllocations.length && repairApprox(amount, correctRequired)) return amount;
+          if (partialAllocations.length && moneyApprox(amount, correctRequired)) return amount;
         }
         return amount;
       }
       if (oldMonthly > 0 && amount >= oldMonthly - 0.01) {
         const multiple = Math.round(amount / oldMonthly);
-        if (multiple >= 1 && repairApprox(amount, multiple * oldMonthly) && !repairApprox(amount, multiple * correctMonthly)) {
-          return repairRoundMoney(multiple * correctMonthly);
+        if (multiple >= 1 && moneyApprox(amount, multiple * oldMonthly) && !moneyApprox(amount, multiple * correctMonthly)) {
+          return roundMoney(multiple * correctMonthly);
         }
       }
       return amount;
     }
-    function repairRepeatedWrongPaymentAmount(customer) {
-      const monthly = Number(customer.monthlyAmount) || 0;
-      if (!(monthly > 0) || !Array.isArray(customer.history)) return null;
-      const groups = new Map();
-      for (const payment of customer.history) {
-        const amount = repairRoundMoney(payment.paidAmount);
-        const difference = repairRoundMoney(amount - monthly);
-        const smallDifference = Math.abs(difference) > 0.05 && Math.abs(difference) <= Math.max(50, monthly * 0.05);
-        if (!smallDifference) continue;
-        const allocation = Array.isArray(payment.allocation) ? payment.allocation : [];
-        const looksLikeFullInstallment = difference > 0
-          ? allocation.length > 1 || allocation.some((item) => item.after_paid)
-          : Boolean(payment.targetDueDate);
-        if (!looksLikeFullInstallment) continue;
-        const key = amount.toFixed(2);
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(payment);
-      }
-      const candidates = [...groups.values()]
-        .filter((payments) => payments.length >= 2 || payments[0].paidAmount > monthly)
-        .sort((a, b) => b.length - a.length);
-      return candidates.length ? repairRoundMoney(candidates[0][0].paidAmount) : null;
-    }
-    function repairPaymentDateText(payment) {
+    function targetedCorrectionPaymentDateText(payment) {
       const value = String(payment.paidAt || '');
       return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : '';
     }
-    function repairPaidAtIso(dateText) {
+    function targetedCorrectionPaidAtIso(dateText) {
       return new Date(`${dateText}T12:00:00`).toISOString();
     }
-    function repairBuildPlan(customer) {
-      if (repairIsExcludedCustomer(customer)) return null;
+    function targetedCorrectionBuildPlan(customer) {
+      if (targetedCorrectionIsExcludedCustomer(customer)) return null;
       const scheduleLength = Array.isArray(customer.scheduleDates) ? customer.scheduleDates.length : 0;
       const count = Math.max(0, Number(customer.durationMonths) || scheduleLength);
-      const oldTotal = repairRoundMoney(customer.totalAmount);
-      const oldMonthly = repairRoundMoney(customer.monthlyAmount);
+      const oldTotal = roundMoney(customer.totalAmount);
+      const oldMonthly = roundMoney(customer.monthlyAmount);
       if (!count || !(oldTotal > 0) || !(oldMonthly > 0)) return null;
 
-      const knownSpec = repairKnownSpec(customer);
-      const divisionMonthly = repairRoundMoney(oldTotal / count);
-      let correctMonthly = oldMonthly;
-      let correctTotal = oldTotal;
+      const knownSpec = targetedCustomerSpec(customer);
+      if (!knownSpec) return null;
+      let correctMonthly = knownSpec.monthlyAmount;
+      let correctTotal = knownSpec.totalAmount ?? roundMoney(correctMonthly * count);
       const reasons = [];
-
-      if (knownSpec) {
-        correctMonthly = knownSpec.monthlyAmount;
-        correctTotal = knownSpec.totalAmount ?? repairRoundMoney(correctMonthly * count);
-        if (!repairApprox(oldMonthly, correctMonthly)) {
-          reasons.push(`قسط ${knownSpec.name} الصحيح ${correctMonthly.toLocaleString()} ج.م بدل ${oldMonthly.toLocaleString()} ج.م`);
-        }
-        if (!repairApprox(oldTotal, correctTotal)) {
-          reasons.push(`إجمالي تقسيط ${knownSpec.name} الصحيح ${correctTotal.toLocaleString()} ج.م بدل ${oldTotal.toLocaleString()} ج.م`);
-        }
-        reasons.push(knownSpec.summary);
-      } else if (Math.abs(divisionMonthly - oldMonthly) > 0.05) {
-        correctMonthly = divisionMonthly;
-        correctTotal = oldTotal;
-        reasons.push(`القسط المسجل ${oldMonthly.toLocaleString()} ج.م لا يساوي الإجمالي ÷ ${count} شهر = ${correctMonthly.toLocaleString()} ج.م`);
-      } else {
-        const repeatedAmount = repairRepeatedWrongPaymentAmount(customer);
-        if (repeatedAmount && Math.abs(repeatedAmount - oldMonthly) > 0.05) {
-          correctMonthly = repeatedAmount;
-          correctTotal = repairRoundMoney(correctMonthly * count);
-          reasons.push(`الدفعات الكاملة المتكررة بقيمة ${correctMonthly.toLocaleString()} ج.م بينما القسط المسجل ${oldMonthly.toLocaleString()} ج.م، فكان الفرق يُرحّل كزيادة أو نقص في القسط التالي`);
-        }
+      let blockedReason = '';
+      if (Array.isArray(knownSpec.acceptedCurrentMonthlyAmounts) &&
+          !knownSpec.acceptedCurrentMonthlyAmounts.some((amount) => moneyApprox(oldMonthly, amount))) {
+        blockedReason = `قسط ${knownSpec.name} المسجل حاليًا ${oldMonthly.toLocaleString()} ج.م، وهو ليس القيمة الخاطئة المعروفة ولا القيمة الصحيحة ${correctMonthly.toLocaleString()} ج.م، لذلك لن يتم تغييره تلقائيًا حتى لا نلغي تعديلًا مقصودًا.`;
       }
+      if (knownSpec.expectedDurationMonths && count !== knownSpec.expectedDurationMonths) {
+        blockedReason = blockedReason || `مدة عقد ${knownSpec.name} المسجلة ${count} شهر وليست ${knownSpec.expectedDurationMonths} شهر، لذلك لن يتم تغييره تلقائيًا قبل مراجعة المدة.`;
+      }
+      if (!moneyApprox(oldMonthly, correctMonthly)) {
+        reasons.push(`قسط ${knownSpec.name} الصحيح ${correctMonthly.toLocaleString()} ج.م بدل ${oldMonthly.toLocaleString()} ج.م`);
+      }
+      if (!moneyApprox(oldTotal, correctTotal)) {
+        reasons.push(`إجمالي تقسيط ${knownSpec.name} الصحيح ${correctTotal.toLocaleString()} ج.م بدل ${oldTotal.toLocaleString()} ج.م`);
+      }
+      reasons.push(knownSpec.summary);
       if (scheduleLength && scheduleLength !== count) {
         reasons.push(`عدد مواعيد الأقساط ${scheduleLength} لا يساوي مدة التقسيط ${count} شهر`);
       }
 
-      const resetSchedule = repairScheduleDates(customer, count, knownSpec ? knownSpec.dueDay : null);
+      const resetSchedule = targetedCorrectionScheduleDates(customer, count, knownSpec ? knownSpec.dueDay : null);
       const originalPayments = [...(customer.history || [])].sort((a, b) =>
         String(a.paidAt || a.createdAt || '').localeCompare(String(b.paidAt || b.createdAt || '')));
       let paymentsToRecord = originalPayments.map((payment) => ({
         sourcePaymentId: payment.id || null,
-        amount: repairTransformPaymentAmount(payment, oldTotal, oldMonthly, correctTotal, correctMonthly, count),
+        amount: targetedCorrectionTransformPaymentAmount(payment, oldTotal, oldMonthly, correctTotal, correctMonthly, count),
         paidAt: payment.paidAt || payment.createdAt || new Date().toISOString(),
         targetDueDate: payment.targetDueDate || payment.allocation?.[0]?.date || null,
         expectedRemainingDate: payment.expectedRemainingDate || null,
         clientMutationId: newId()
       }));
 
-      let blockedReason = '';
+      let expectedPartialPaidAmount = knownSpec.partialPaidAmount || 0;
+      let expectedPartialCompleted = false;
+      let expectedPartialExpectedDate = knownSpec.partialExpectedDate || null;
+      let originalPartialTotal = 0;
       if (knownSpec) {
         const scheduleMonths = new Set(resetSchedule.map((entry) => String(entry.date || '').slice(0, 7)));
         const requiredMonths = [
@@ -6433,7 +6505,7 @@
         if (requiredMonths.some((month) => !scheduleMonths.has(month))) {
           blockedReason = `لم يتم العثور في جدول ${knownSpec.name} على كل الأقساط المؤكدة (${requiredMonths.join('، ')})، لذلك لن يتم تعديله تلقائيًا حتى لا تُسجل دفعات على مواعيد غير موجودة.`;
         }
-        if (knownSpec.totalAmount && !repairApprox(knownSpec.totalAmount, knownSpec.monthlyAmount * count)) {
+        if (knownSpec.totalAmount && !moneyApprox(knownSpec.totalAmount, knownSpec.monthlyAmount * count)) {
           blockedReason = blockedReason || `إجمالي ${knownSpec.name} المؤكد ${knownSpec.totalAmount.toLocaleString()} ج.م لا يساوي القسط ${knownSpec.monthlyAmount.toLocaleString()} ج.م × مدة العقد المسجلة ${count} شهر، لذلك يحتاج مراجعة مدة العقد أولًا.`;
         }
         const canonicalMonths = new Set(requiredMonths);
@@ -6448,11 +6520,11 @@
             : resetSchedule.find((entry) => String(entry.date).slice(0, 7) === month)?.date || `${month}-01`;
           const existing = originalPayments.find((payment) =>
             String(payment.targetDueDate || payment.allocation?.[0]?.date || '').slice(0, 7) === month &&
-            repairApprox(payment.paidAmount, knownSpec.monthlyAmount));
+            moneyApprox(payment.paidAmount, knownSpec.monthlyAmount));
           canonical.push({
             sourcePaymentId: existing?.id || null,
             amount: knownSpec.monthlyAmount,
-            paidAt: existing?.paidAt || repairPaidAtIso(targetDueDate),
+            paidAt: existing?.paidAt || targetedCorrectionPaidAtIso(targetDueDate),
             targetDueDate,
             expectedRemainingDate: null,
             clientMutationId: newId()
@@ -6462,29 +6534,51 @@
           const partialTarget = knownSpec.dueDay
             ? `${knownSpec.partialMonth}-${String(knownSpec.dueDay).padStart(2, '0')}`
             : resetSchedule.find((entry) => String(entry.date).slice(0, 7) === knownSpec.partialMonth)?.date || `${knownSpec.partialMonth}-01`;
-          const existingPartial = originalPayments.find((payment) =>
-            String(payment.targetDueDate || payment.allocation?.[0]?.date || '').slice(0, 7) === knownSpec.partialMonth &&
-            repairApprox(payment.paidAmount, knownSpec.partialPaidAmount));
-          canonical.push({
-            sourcePaymentId: existingPartial?.id || null,
-            amount: knownSpec.partialPaidAmount,
-            paidAt: existingPartial?.paidAt || repairPaidAtIso(partialTarget),
-            targetDueDate: partialTarget,
-            expectedRemainingDate: knownSpec.partialExpectedDate,
-            clientMutationId: newId()
-          });
+          const originalPartialPayments = originalPayments.filter((payment) =>
+            String(payment.targetDueDate || payment.allocation?.[0]?.date || '').slice(0, 7) === knownSpec.partialMonth);
+          originalPartialTotal = roundMoney(originalPartialPayments
+            .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0));
+          if (originalPartialTotal > knownSpec.partialPaidAmount + 0.005) {
+            // دفع مبلغًا إضافيًا بعد الـ3,000 ج.م: نحفظ دفعات ديسمبر كما هي
+            // (بعد تصحيح أي قسط كامل منها) ولا نرجع بها إلى 3,000 ج.م.
+            const preservedPartial = paymentsToRecord.filter((payment) =>
+              String(payment.targetDueDate || '').slice(0, 7) === knownSpec.partialMonth);
+            canonical.push(...preservedPartial);
+            const preservedPartialTotal = roundMoney(preservedPartial
+              .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0));
+            expectedPartialPaidAmount = Math.min(preservedPartialTotal, knownSpec.monthlyAmount);
+            expectedPartialCompleted = preservedPartialTotal >= knownSpec.monthlyAmount - 0.005;
+            expectedPartialExpectedDate = expectedPartialCompleted
+              ? null
+              : ([...preservedPartial].reverse().find((payment) => payment.expectedRemainingDate)?.expectedRemainingDate ||
+                 knownSpec.partialExpectedDate);
+          } else {
+            const existingPartial = originalPartialPayments.find((payment) =>
+              moneyApprox(payment.paidAmount, knownSpec.partialPaidAmount));
+            canonical.push({
+              sourcePaymentId: existingPartial?.id || null,
+              amount: knownSpec.partialPaidAmount,
+              paidAt: existingPartial?.paidAt || targetedCorrectionPaidAtIso(partialTarget),
+              targetDueDate: partialTarget,
+              expectedRemainingDate: knownSpec.partialExpectedDate,
+              clientMutationId: newId()
+            });
+            expectedPartialPaidAmount = knownSpec.partialPaidAmount;
+            expectedPartialCompleted = false;
+            expectedPartialExpectedDate = knownSpec.partialExpectedDate;
+          }
         }
         paymentsToRecord = [...preserved, ...canonical].sort((a, b) =>
           String(a.paidAt).localeCompare(String(b.paidAt)) ||
           String(a.targetDueDate || '').localeCompare(String(b.targetDueDate || '')));
       }
 
-      const paymentsTotal = repairRoundMoney(paymentsToRecord.reduce((sum, p) => sum + p.amount, 0));
+      const paymentsTotal = roundMoney(paymentsToRecord.reduce((sum, p) => sum + p.amount, 0));
       if (paymentsTotal > correctTotal + 0.01) {
-        blockedReason = blockedReason || `إجمالي الدفعات بعد الإصلاح ${paymentsTotal.toLocaleString()} ج.م أكبر من إجمالي التقسيط ${correctTotal.toLocaleString()} ج.م، لذلك يحتاج مراجعة يدوية.`;
+        blockedReason = blockedReason || `إجمالي الدفعات بعد التصحيح ${paymentsTotal.toLocaleString()} ج.م أكبر من إجمالي التقسيط ${correctTotal.toLocaleString()} ج.م، لذلك يحتاج مراجعة يدوية.`;
       }
 
-      const expected = repairSimulate(correctTotal, correctMonthly, resetSchedule, paymentsToRecord);
+      const expected = targetedCorrectionSimulate(correctTotal, correctMonthly, resetSchedule, paymentsToRecord);
       const currentSchedule = buildCustomerSchedule(customer);
       let scheduleMismatch = currentSchedule.length !== count;
       for (let index = 0; index < Math.min(currentSchedule.length, count); index += 1) {
@@ -6497,7 +6591,7 @@
           currentSchedule.length
         );
         if (Boolean(current.paid) !== Boolean(wanted.paid) ||
-            !repairApprox(currentPaidAmount, wanted.paid_amount || 0) ||
+            !moneyApprox(currentPaidAmount, wanted.paid_amount || 0) ||
             (knownSpec && current.date !== wanted.date)) {
           scheduleMismatch = true;
         }
@@ -6509,8 +6603,9 @@
         ? currentSchedule.find((entry) => String(entry.date).slice(0, 7) === knownSpec.partialMonth)
         : null;
       if (knownSpec?.partialMonth && (!currentPartialEntry ||
-          !repairApprox(currentPartialEntry.paid_amount || 0, knownSpec.partialPaidAmount) ||
-          currentPartialEntry.expected_date !== knownSpec.partialExpectedDate)) {
+          !moneyApprox(currentPartialEntry.paid_amount || 0, expectedPartialPaidAmount) ||
+          Boolean(currentPartialEntry.paid) !== expectedPartialCompleted ||
+          (!expectedPartialCompleted && currentPartialEntry.expected_date !== expectedPartialExpectedDate))) {
         scheduleMismatch = true;
       }
       if (scheduleMismatch && !reasons.some((reason) => reason.includes('جدول الأقساط'))) {
@@ -6519,36 +6614,33 @@
 
       const transformedAmountChanged = paymentsToRecord.some((payment) => {
         const original = originalPayments.find((item) => item.id && item.id === payment.sourcePaymentId);
-        return original && !repairApprox(original.paidAmount, payment.amount);
+        return original && !moneyApprox(original.paidAmount, payment.amount);
       });
       const canonicalMonths = knownSpec
         ? [...knownSpec.paidMonths, ...(knownSpec.partialMonth ? [knownSpec.partialMonth] : [])]
         : [];
       const canonicalPaymentChanged = Boolean(knownSpec) && (
         originalPayments.filter((payment) =>
-          canonicalMonths.includes(
-            String(payment.targetDueDate || payment.allocation?.[0]?.date || '').slice(0, 7))).length !== canonicalMonths.length ||
+          knownSpec.paidMonths.includes(
+            String(payment.targetDueDate || payment.allocation?.[0]?.date || '').slice(0, 7))).length !== knownSpec.paidMonths.length ||
         knownSpec.paidMonths.some((month) => !originalPayments.some((payment) =>
           String(payment.targetDueDate || payment.allocation?.[0]?.date || '').slice(0, 7) === month &&
-          repairApprox(payment.paidAmount, knownSpec.monthlyAmount))) ||
-        (knownSpec.partialMonth && !originalPayments.some((payment) =>
-          String(payment.targetDueDate || payment.allocation?.[0]?.date || '').slice(0, 7) === knownSpec.partialMonth &&
-          repairApprox(payment.paidAmount, knownSpec.partialPaidAmount) &&
-          payment.expectedRemainingDate === knownSpec.partialExpectedDate))
+          moneyApprox(payment.paidAmount, knownSpec.monthlyAmount))) ||
+        (knownSpec.partialMonth && originalPartialTotal < knownSpec.partialPaidAmount - 0.005)
       );
 
       // مقارنة توزيع كل دفعة على الأقساط بالتوزيع الصحيح، لاكتشاف ترحيل الـ15 جنيهًا مثلًا.
       const originalAsRecorded = originalPayments.map((payment) => ({
-        amount: repairRoundMoney(payment.paidAmount),
+        amount: roundMoney(payment.paidAmount),
         targetDueDate: payment.targetDueDate || payment.allocation?.[0]?.date || null,
         expectedRemainingDate: payment.expectedRemainingDate || null
       }));
-      const expectedForOriginal = repairSimulate(correctTotal, correctMonthly, resetSchedule, originalAsRecorded);
+      const expectedForOriginal = targetedCorrectionSimulate(correctTotal, correctMonthly, resetSchedule, originalAsRecorded);
       let allocationMismatch = false;
       originalPayments.forEach((payment, paymentIndex) => {
         const wanted = expectedForOriginal.paymentResults[paymentIndex];
         if (!wanted) return;
-        if (!repairApprox(payment.installmentRemainingAmount || 0, wanted.partialRemaining)) {
+        if (!moneyApprox(payment.installmentRemainingAmount || 0, wanted.partialRemaining)) {
           allocationMismatch = true;
         }
         const allocation = Array.isArray(payment.allocation) ? payment.allocation : [];
@@ -6562,10 +6654,10 @@
           if (!wantedItem ||
               Number(item.index) !== Number(wantedItem.index) ||
               item.date !== wantedItem.date ||
-              !repairApprox(item.amount, wantedItem.amount) ||
+              !moneyApprox(item.amount, wantedItem.amount) ||
               Boolean(item.after_paid) !== Boolean(wantedItem.after_paid) ||
-              !repairApprox(item.after_paid_amount, wantedItem.after_paid_amount) ||
-              !repairApprox(item.remaining_after, wantedItem.remaining_after)) {
+              !moneyApprox(item.after_paid_amount, wantedItem.after_paid_amount) ||
+              !moneyApprox(item.remaining_after, wantedItem.remaining_after)) {
             allocationMismatch = true;
           }
         });
@@ -6574,15 +6666,32 @@
         reasons.push('توزيع الدفعات المسجل رحّل فرق القسط إلى قسط آخر بدل كتابة القسط المدفوع بقيمته المطلوبة');
       }
 
-      const contractMismatch = !repairApprox(oldMonthly, correctMonthly) ||
-        !repairApprox(oldTotal, correctTotal) ||
+      const originalPaidTotal = roundMoney(originalPayments
+        .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0));
+      const paidHistoryMismatch = !moneyApprox(originalPaidTotal, paymentsTotal);
+      const remainingMismatch = !moneyApprox(customer.remainingAmount, expected.remainingAmount);
+      const schedulePaidTotal = roundMoney(currentSchedule
+        .reduce((sum, entry, index) => sum + installmentEntryPaidAmount(
+          { ...customer, totalAmount: oldTotal, monthlyAmount: oldMonthly },
+          entry,
+          index,
+          currentSchedule.length
+        ), 0));
+      const schedulePaidMismatch = !moneyApprox(schedulePaidTotal, paymentsTotal);
+      if (paidHistoryMismatch || remainingMismatch || schedulePaidMismatch) {
+        reasons.push(`المسدد والمتبقي لازم يتحسبوا من الدفعات الصحيحة: المسدد ${paymentsTotal.toLocaleString()} ج.م والمتبقي ${expected.remainingAmount.toLocaleString()} ج.م من إجمالي ${correctTotal.toLocaleString()} ج.م`);
+      }
+      const contractMismatch = !moneyApprox(oldMonthly, correctMonthly) ||
+        !moneyApprox(oldTotal, correctTotal) ||
         scheduleLength !== count ||
         (customer.nextDueDate && expected.nextDueDate && customer.nextDueDate !== expected.nextDueDate);
+      const balanceMismatch = paidHistoryMismatch || remainingMismatch || schedulePaidMismatch;
       const needsRepair = Boolean(blockedReason) || contractMismatch || scheduleMismatch ||
-        transformedAmountChanged || canonicalPaymentChanged || allocationMismatch;
+        transformedAmountChanged || canonicalPaymentChanged || allocationMismatch || balanceMismatch;
       if (!needsRepair) return null;
 
-      const needsPaymentRebuild = transformedAmountChanged || canonicalPaymentChanged || allocationMismatch;
+      const needsPaymentRebuild = transformedAmountChanged || canonicalPaymentChanged ||
+        allocationMismatch || balanceMismatch;
       return {
         customerId: customer.id,
         name: customer.name,
@@ -6592,8 +6701,9 @@
         knownDueDay: knownSpec?.dueDay || null,
         knownPaidMonths: knownSpec?.paidMonths || [],
         knownPartialMonth: knownSpec?.partialMonth || null,
-        knownPartialPaidAmount: knownSpec?.partialPaidAmount || 0,
-        knownPartialExpectedDate: knownSpec?.partialExpectedDate || null,
+        knownPartialPaidAmount: expectedPartialPaidAmount,
+        knownPartialCompleted: expectedPartialCompleted,
+        knownPartialExpectedDate: expectedPartialExpectedDate,
         count,
         oldMonthly,
         correctMonthly,
@@ -6605,7 +6715,7 @@
         originalPayments: originalPayments.map((payment) => ({
           id: payment.id,
           clientMutationId: payment.clientMutationId || null,
-          paidAmount: repairRoundMoney(payment.paidAmount),
+          paidAmount: roundMoney(payment.paidAmount),
           paidAt: payment.paidAt || payment.createdAt || null,
           targetDueDate: payment.targetDueDate || payment.allocation?.[0]?.date || null,
           expectedRemainingDate: payment.expectedRemainingDate || null
@@ -6614,6 +6724,7 @@
         resetSchedule,
         expectedSchedule: expected.schedule,
         expectedNextDueDate: expected.nextDueDate,
+        expectedPaidAmount: paymentsTotal,
         expectedRemainingAmount: expected.remainingAmount,
         partialEntry: partialEntry ? {
           date: partialEntry.date,
@@ -6626,11 +6737,11 @@
         done: false
       };
     }
-    function repairJournalKey() {
-      return currentUser ? `${INSTALLMENT_REPAIR_JOURNAL_PREFIX}${currentUser.id}` : null;
+    function targetedCorrectionJournalKey() {
+      return currentUser ? `${TARGETED_INSTALLMENT_CORRECTION_JOURNAL_PREFIX}${currentUser.id}` : null;
     }
-    function repairReadJournal() {
-      const key = repairJournalKey();
+    function targetedCorrectionReadJournal() {
+      const key = targetedCorrectionJournalKey();
       if (!key) return null;
       try {
         const parsed = JSON.parse(localStorage.getItem(key) || 'null');
@@ -6639,176 +6750,78 @@
         return null;
       }
     }
-    function repairWriteJournal(journal) {
-      const key = repairJournalKey();
-      if (!key) throw new Error('لا يوجد مستخدم مسجل لحفظ خطة الإصلاح.');
+    function targetedCorrectionWriteJournal(journal) {
+      const key = targetedCorrectionJournalKey();
+      if (!key) throw new Error('لا يوجد مستخدم مسجل لحفظ خطة التحديث.');
       localStorage.setItem(key, JSON.stringify(journal));
     }
-    function repairClearJournal() {
-      const key = repairJournalKey();
+    function targetedCorrectionClearJournal() {
+      const key = targetedCorrectionJournalKey();
       if (key) localStorage.removeItem(key);
     }
-    function repairPlanSummary(plan) {
-      const beforeTotal = plan.originalPayments.reduce((sum, p) => sum + p.paidAmount, 0);
-      const afterTotal = plan.paymentsToRecord.reduce((sum, p) => sum + p.amount, 0);
-      const lines = [
-        `القسط: ${plan.oldMonthly.toLocaleString()} ← ${plan.correctMonthly.toLocaleString()} ج.م`,
-        `إجمالي التقسيط: ${plan.oldTotal.toLocaleString()} ← ${plan.correctTotal.toLocaleString()} ج.م (${plan.count} قسط)`,
-        `المدفوع المسجل: ${repairRoundMoney(beforeTotal).toLocaleString()} ← ${repairRoundMoney(afterTotal).toLocaleString()} ج.م`,
-        `المتبقي بعد الإصلاح: ${plan.expectedRemainingAmount.toLocaleString()} ج.م`,
-        plan.needsPaymentRebuild
-          ? 'سيتم عكس الدفعات الحالية وإعادة تسجيلها بنفس التواريخ بعد تصحيح القسط، حتى لا يظهر فرق مرحّل لقسط آخر.'
-          : 'سيتم تحديث العقد وجدول الأقساط فقط، دون تغيير الدفعات المسجلة.'
-      ];
-      if (plan.knownSummary) lines.push(plan.knownSummary);
-      return lines;
-    }
-    function showInstallmentRepairModal(plans, { resume = false, missingKnownNames = [] } = {}) {
-      plans = (plans || []).filter((plan) => !repairIsExcludedCustomer(plan.name));
-      if (!plans.length) return;
-      document.getElementById('installmentRepairOverlay')?.remove();
-      const overlay = document.createElement('div');
-      overlay.id = 'installmentRepairOverlay';
-      overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-modal', 'true');
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.88);backdrop-filter:blur(8px);';
-      const card = document.createElement('div');
-      card.style.cssText = 'width:min(100%,760px);max-height:92vh;overflow:auto;border-radius:24px;padding:24px;background:linear-gradient(145deg,#ffffff,#f1f5f9);color:#0f172a;border:1px solid rgba(16,185,129,.45);box-shadow:0 38px 90px -34px rgba(0,0,0,.75);font-family:Cairo,sans-serif;';
-      const heading = document.createElement('h3');
-      heading.textContent = resume ? 'استكمال إصلاح قسمة الأقساط' : 'إصلاح قسمة الأقساط';
-      heading.style.cssText = 'margin:0 0 8px;font-size:20px;font-weight:900;';
-      const intro = document.createElement('p');
-      intro.textContent = resume
-        ? 'وجدت خطة إصلاح بدأت ولم تكتمل. راجع العملاء ثم اضغط استكمال، ولن يتم تكرار دفعة تم تسجيلها بالفعل.'
-        : 'راجعت عقود الأقساط ووجدت العملاء التاليين عندهم نفس مشكلة القسط غير الصحيح أو ترحيل الفرق لقسط آخر. شيل علامة الصح من أي عميل لا تريد تعديله، ثم اضغط تنفيذ الإصلاح.';
-      intro.style.cssText = 'margin:0 0 16px;font-size:14px;line-height:1.8;font-weight:700;color:#334155;';
-      card.append(heading, intro);
-      if (missingKnownNames.length) {
-        const warning = document.createElement('div');
-        warning.textContent = `تنبيه: لم أجد في البيانات المحملة: ${missingKnownNames.join('، ')}، لذلك لن يتم تعديلهم. تأكد من الأسماء المسجلة في النظام.`;
-        warning.style.cssText = 'margin:0 0 14px;padding:12px;border-radius:14px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:13px;line-height:1.7;font-weight:800;';
-        card.appendChild(warning);
-      }
-      const list = document.createElement('div');
-      list.style.cssText = 'display:grid;gap:12px;';
-      const checkboxes = [];
-      plans.forEach((plan, index) => {
-        const item = document.createElement('label');
-        item.style.cssText = 'display:block;padding:14px;border-radius:16px;background:#fff;border:1px solid #cbd5e1;cursor:pointer;';
-        const titleRow = document.createElement('div');
-        titleRow.style.cssText = 'display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;';
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = !plan.blockedReason && !plan.done;
-        checkbox.disabled = Boolean(plan.blockedReason || plan.done);
-        checkbox.dataset.planIndex = String(index);
-        checkbox.style.cssText = 'width:20px;height:20px;accent-color:#059669;flex:0 0 auto;';
-        checkboxes.push(checkbox);
-        const title = document.createElement('span');
-        title.textContent = plan.done ? `${plan.name} — تم إصلاحه` : plan.name;
-        titleRow.append(checkbox, title);
-        item.appendChild(titleRow);
-        const details = document.createElement('div');
-        details.style.cssText = 'margin-top:8px;font-size:13px;line-height:1.8;font-weight:700;color:#334155;white-space:pre-line;';
-        details.textContent = [
-          ...plan.reasons.map((reason) => `• ${reason}`),
-          ...repairPlanSummary(plan),
-          plan.blockedReason ? `لا يمكن الإصلاح تلقائيًا: ${plan.blockedReason}` : ''
-        ].filter(Boolean).join('\n');
-        item.appendChild(details);
-        list.appendChild(item);
-      });
-      card.appendChild(list);
-      const actions = document.createElement('div');
-      actions.style.cssText = 'display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-top:18px;';
-      const applyBtn = document.createElement('button');
-      applyBtn.type = 'button';
-      applyBtn.textContent = resume ? 'استكمال الإصلاح' : 'تنفيذ الإصلاح للعملاء المحددين';
-      applyBtn.style.cssText = 'border:0;border-radius:14px;padding:12px 20px;color:#fff;font-weight:900;cursor:pointer;background:#059669;';
-      const cancelBtn = document.createElement('button');
-      cancelBtn.type = 'button';
-      cancelBtn.textContent = resume ? 'لاحقًا' : 'إلغاء';
-      cancelBtn.style.cssText = 'border:1px solid #cbd5e1;border-radius:14px;padding:12px 20px;color:#334155;background:#fff;font-weight:900;cursor:pointer;';
-      cancelBtn.onclick = () => overlay.remove();
-      applyBtn.onclick = async () => {
-        const selected = checkboxes
-          .filter((checkbox) => checkbox.checked)
-          .map((checkbox) => plans[Number(checkbox.dataset.planIndex)]);
-        if (!selected.length) {
-          notifyCloud('لم يتم اختيار عميل', 'حدد عميلًا واحدًا على الأقل لتنفيذ الإصلاح.', 'warning');
-          return;
-        }
-        applyBtn.disabled = true;
-        cancelBtn.disabled = true;
-        overlay.remove();
-        await applyInstallmentRepairPlans(selected, resume);
-      };
-      actions.append(applyBtn, cancelBtn);
-      card.appendChild(actions);
-      overlay.appendChild(card);
-      document.body.appendChild(overlay);
-      applyBtn.focus();
-    }
-    function showInstallmentRepairProgress(text) {
-      let overlay = document.getElementById('installmentRepairProgressOverlay');
+    function showTargetedInstallmentCorrectionProgress(text) {
+      let overlay = document.getElementById('targetedInstallmentCorrectionProgressOverlay');
       if (!overlay) {
         overlay = document.createElement('div');
-        overlay.id = 'installmentRepairProgressOverlay';
+        overlay.id = 'targetedInstallmentCorrectionProgressOverlay';
         overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.88);backdrop-filter:blur(8px);';
         const card = document.createElement('div');
         card.style.cssText = 'width:min(100%,460px);border-radius:24px;padding:26px;background:#fff;color:#0f172a;font-family:Cairo,sans-serif;text-align:center;box-shadow:0 38px 90px -34px rgba(0,0,0,.75);';
         const title = document.createElement('h3');
-        title.textContent = 'جارٍ إصلاح الأقساط';
+        title.textContent = 'جارٍ تحديث بيانات الأقساط';
         title.style.cssText = 'margin:0 0 10px;font-size:19px;font-weight:900;';
         const body = document.createElement('p');
-        body.id = 'installmentRepairProgressText';
+        body.id = 'targetedInstallmentCorrectionProgressText';
         body.style.cssText = 'margin:0;font-size:14px;line-height:1.8;font-weight:800;color:#334155;';
         const note = document.createElement('p');
-        note.textContent = 'لا تغلق الصفحة حتى تظهر رسالة انتهاء الإصلاح.';
+        note.textContent = 'لا تغلق الصفحة حتى تظهر رسالة انتهاء التحديث.';
         note.style.cssText = 'margin:12px 0 0;font-size:12px;font-weight:700;color:#b45309;';
         card.append(title, body, note);
         overlay.appendChild(card);
         document.body.appendChild(overlay);
       }
-      document.getElementById('installmentRepairProgressText').textContent = text;
+      document.getElementById('targetedInstallmentCorrectionProgressText').textContent = text;
     }
-    function hideInstallmentRepairProgress() {
-      document.getElementById('installmentRepairProgressOverlay')?.remove();
+    function hideTargetedInstallmentCorrectionProgress() {
+      document.getElementById('targetedInstallmentCorrectionProgressOverlay')?.remove();
     }
-    async function repairUpdateContract(plan, scheduleDates, nextDueDate) {
+    async function targetedCorrectionUpdateContract(plan, scheduleDates, nextDueDate) {
+      const fields = {
+        total_amount: plan.correctTotal,
+        monthly_amount: plan.correctMonthly,
+        duration_months: plan.count,
+        schedule_dates: scheduleDates,
+        next_due_date: nextDueDate,
+        status: plan.expectedRemainingAmount <= 0.005 ? 'completed' : 'active'
+      };
+      if (plan.durationText !== undefined) fields.duration_text = plan.durationText;
+      if (plan.paidDescription !== undefined) fields.paid_description = plan.paidDescription;
       await requireNoError(
-        supabaseClient.from('installment_contracts').update({
-          total_amount: plan.correctTotal,
-          monthly_amount: plan.correctMonthly,
-          duration_months: plan.count,
-          schedule_dates: scheduleDates,
-          next_due_date: nextDueDate,
-          status: plan.expectedRemainingAmount <= 0.005 ? 'completed' : 'active'
-        }).eq('id', plan.customerId)
+        supabaseClient.from('installment_contracts').update(fields).eq('id', plan.customerId)
       );
     }
-    async function applyInstallmentRepairPlans(selectedPlans, resume = false) {
-      selectedPlans = (selectedPlans || []).filter((plan) => !repairIsExcludedCustomer(plan.name));
-      if (!selectedPlans.length) return;
-      if (installmentRepairInProgress) return;
+    async function applyTargetedInstallmentCorrectionPlans(selectedPlans, resume = false) {
+      selectedPlans = (selectedPlans || []).filter((plan) => !targetedCorrectionIsExcludedCustomer(plan.name));
+      if (!selectedPlans.length) return true;
+      if (targetedInstallmentCorrectionInProgress) return false;
       if (!supabaseClient || !currentUser) {
-        notifyCloud('تعذر الإصلاح', 'سجل الدخول أولًا ثم حاول مرة أخرى.', 'error');
-        return;
+        notifyCloud('تعذر تحديث بيانات الأقساط', 'سجل الدخول أولًا ثم حاول مرة أخرى.', 'error');
+        return false;
       }
       if (pendingCountForCurrentUser() > 0) {
-        notifyCloud('انتظر اكتمال المزامنة', 'يوجد عمليات لم تُرفع إلى السحابة بعد. انتظر حتى تظهر رسالة محفوظ على السحابة ثم أعد الفحص.', 'warning');
-        return;
+        notifyCloud('انتظر اكتمال المزامنة', 'يوجد عمليات لم تُرفع إلى السحابة بعد. انتظر حتى تظهر رسالة محفوظ على السحابة ثم حاول مرة أخرى.', 'warning');
+        return false;
       }
-      installmentRepairInProgress = true;
-      let journal = resume ? repairReadJournal() : null;
+      targetedInstallmentCorrectionInProgress = true;
+      let journal = resume ? targetedCorrectionReadJournal() : null;
       try {
-        showInstallmentRepairProgress('جارٍ تحميل أحدث بيانات الأقساط قبل التنفيذ...');
+        showTargetedInstallmentCorrectionProgress(`جارٍ تحميل أحدث بيانات ${selectedPlans.map((plan) => plan.name).join('، ')} قبل التحديث...`);
         await loadCloudData({ force: true });
 
         let plans;
         if (resume && journal) {
           const selectedIds = new Set(selectedPlans.map((plan) => plan.customerId));
-          plans = journal.plans.filter((plan) => selectedIds.has(plan.customerId) && !plan.done && !repairIsExcludedCustomer(plan.name));
+          plans = journal.plans.filter((plan) => selectedIds.has(plan.customerId) && !plan.done && !targetedCorrectionIsExcludedCustomer(plan.name));
           // مزامنة تقدم الخطة مع ما وصل فعليًا إلى السحابة قبل أي استكمال.
           for (const plan of plans) {
             const customer = store.data.customers.find((item) => item.id === plan.customerId);
@@ -6829,21 +6842,29 @@
         } else {
           // إعادة بناء الخطة من أحدث بيانات حتى لا تُنفذ خطة قديمة بعد تغيير البيانات.
           plans = selectedPlans
-            .map((plan) => store.data.customers.find((customer) => customer.id === plan.customerId))
-            .filter(Boolean)
-            .map((customer) => repairBuildPlan(customer))
+            .map((plan) => {
+              const customer = store.data.customers.find((item) => item.id === plan.customerId);
+              if (!customer) return null;
+              return plan.manual
+                ? buildManualCustomerRepairPlan(customer, plan.manualValues)
+                : targetedCorrectionBuildPlan(customer);
+            })
             .filter((plan) => plan && !plan.blockedReason);
           journal = { createdAt: new Date().toISOString(), plans };
-          repairWriteJournal(journal);
+          targetedCorrectionWriteJournal(journal);
         }
         if (!plans.length) {
-          repairClearJournal();
-          hideInstallmentRepairProgress();
-          notifyCloud('لا يوجد ما يحتاج إصلاحًا', 'البيانات الحالية مطابقة لقسمة الأقساط الصحيحة.', 'success');
-          return;
+          targetedCorrectionClearJournal();
+          hideTargetedInstallmentCorrectionProgress();
+          notifyCloud(
+            selectedPlans.some((plan) => plan.manual) ? 'حساب العميل سليم' : 'بيانات مازن وسعيد سليمة',
+            'القسط والإجمالي والمسدد والمتبقي مطابقون للأرقام المطلوبة، فلا يوجد ما يحتاج تغييرًا.',
+            'success'
+          );
+          return true;
         }
         journal.plans = resume && journal.plans.length ? journal.plans : plans;
-        repairWriteJournal(journal);
+        targetedCorrectionWriteJournal(journal);
 
         if (realtimeChannel) {
           await supabaseClient.removeChannel(realtimeChannel);
@@ -6852,35 +6873,35 @@
 
         for (const plan of plans) {
           if (plan.done) continue;
-          showInstallmentRepairProgress(`جارٍ إصلاح أقساط ${plan.name}...`);
+          showTargetedInstallmentCorrectionProgress(`جارٍ تحديث بيانات ${plan.name}...`);
 
           if (plan.needsPaymentRebuild && plan.stage !== 'finalizing' && plan.stage !== 'verify_failed') {
             const paymentsNewestFirst = [...plan.originalPayments].reverse();
             for (const payment of paymentsNewestFirst) {
               if (!payment.id || plan.reversedPaymentIds.includes(payment.id)) continue;
               plan.stage = 'reversing';
-              repairWriteJournal(journal);
-              showInstallmentRepairProgress(`جارٍ عكس دفعة قديمة للعميل ${plan.name} قبل إعادة تسجيلها بالقسط الصحيح...`);
+              targetedCorrectionWriteJournal(journal);
+              showTargetedInstallmentCorrectionProgress(`جارٍ عكس دفعة قديمة للعميل ${plan.name} قبل إعادة تسجيلها بالقيمة الصحيحة...`);
               await requireNoError(supabaseClient.rpc('reverse_latest_installment_payment', {
                 p_payment_id: payment.id
               }));
               plan.reversedPaymentIds.push(payment.id);
-              repairWriteJournal(journal);
+              targetedCorrectionWriteJournal(journal);
             }
 
             if (!plan.recordedPaymentIndexes.length) {
               plan.stage = 'contract_reset';
-              repairWriteJournal(journal);
-              showInstallmentRepairProgress(`جارٍ تصحيح قيمة قسط ${plan.name} إلى ${plan.correctMonthly.toLocaleString()} ج.م...`);
-              await repairUpdateContract(plan, plan.resetSchedule, plan.resetSchedule[0]?.date || plan.expectedNextDueDate);
+              targetedCorrectionWriteJournal(journal);
+              showTargetedInstallmentCorrectionProgress(`جارٍ تصحيح قيمة قسط ${plan.name} إلى ${plan.correctMonthly.toLocaleString()} ج.م...`);
+              await targetedCorrectionUpdateContract(plan, plan.resetSchedule, plan.resetSchedule[0]?.date || plan.expectedNextDueDate);
             }
 
             plan.stage = 'recording';
-            repairWriteJournal(journal);
+            targetedCorrectionWriteJournal(journal);
             for (let index = 0; index < plan.paymentsToRecord.length; index += 1) {
               if (plan.recordedPaymentIndexes.includes(index)) continue;
               const payment = plan.paymentsToRecord[index];
-              showInstallmentRepairProgress(`جارٍ إعادة تسجيل دفعة ${index + 1} من ${plan.paymentsToRecord.length} للعميل ${plan.name} بقيمة ${payment.amount.toLocaleString()} ج.م...`);
+              showTargetedInstallmentCorrectionProgress(`جارٍ إعادة تسجيل دفعة ${index + 1} من ${plan.paymentsToRecord.length} للعميل ${plan.name} بقيمة ${payment.amount.toLocaleString()} ج.م...`);
               await requireNoError(supabaseClient.rpc('record_installment_payment', {
                 p_contract_id: plan.customerId,
                 p_amount: payment.amount,
@@ -6890,39 +6911,67 @@
                 p_expected_remaining_date: payment.expectedRemainingDate || null
               }));
               plan.recordedPaymentIndexes.push(index);
-              repairWriteJournal(journal);
+              targetedCorrectionWriteJournal(journal);
             }
           }
 
           plan.stage = 'finalizing';
-          repairWriteJournal(journal);
-          showInstallmentRepairProgress(`جارٍ حفظ جدول أقساط ${plan.name} بعد الإصلاح...`);
-          await repairUpdateContract(plan, plan.expectedSchedule, plan.expectedNextDueDate);
+          targetedCorrectionWriteJournal(journal);
+          showTargetedInstallmentCorrectionProgress(`جارٍ حفظ جدول أقساط ${plan.name} بعد التحديث...`);
+          await targetedCorrectionUpdateContract(plan, plan.expectedSchedule, plan.expectedNextDueDate);
           plan.done = true;
           plan.stage = 'done';
-          repairWriteJournal(journal);
+          targetedCorrectionWriteJournal(journal);
         }
 
-        showInstallmentRepairProgress('جارٍ التحقق من النتيجة على السحابة...');
+        showTargetedInstallmentCorrectionProgress('جارٍ التحقق من النتيجة على السحابة...');
         await loadCloudData({ force: true });
         const verificationErrors = [];
         for (const plan of plans) {
           const customer = store.data.customers.find((item) => item.id === plan.customerId);
           if (!customer) {
-            verificationErrors.push(`${plan.name}: لم يتم العثور على العميل بعد الإصلاح`);
+            verificationErrors.push(`${plan.name}: لم يتم العثور على العميل بعد التحديث`);
             continue;
           }
-          if (!repairApprox(customer.monthlyAmount, plan.correctMonthly) ||
-              !repairApprox(customer.totalAmount, plan.correctTotal) ||
-              !repairApprox(customer.remainingAmount, plan.expectedRemainingAmount)) {
+          if (!moneyApprox(customer.monthlyAmount, plan.correctMonthly) ||
+              !moneyApprox(customer.totalAmount, plan.correctTotal) ||
+              !moneyApprox(customer.remainingAmount, plan.expectedRemainingAmount)) {
             verificationErrors.push(`${plan.name}: القسط أو الإجمالي أو المتبقي لا يطابق الخطة`);
           }
+          const verifiedPaidTotal = roundMoney((customer.history || [])
+            .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0));
+          if (plan.expectedPaidAmount !== undefined && !moneyApprox(verifiedPaidTotal, plan.expectedPaidAmount)) {
+            verificationErrors.push(`${plan.name}: إجمالي المسدد ${verifiedPaidTotal.toLocaleString()} ج.م لا يساوي الدفعات الصحيحة ${Number(plan.expectedPaidAmount).toLocaleString()} ج.م`);
+          }
+          if (plan.expectedPaidAmount !== undefined &&
+              !moneyApprox(verifiedPaidTotal + Number(customer.remainingAmount || 0), plan.correctTotal)) {
+            verificationErrors.push(`${plan.name}: المسدد + المتبقي لا يساوي إجمالي التقسيط`);
+          }
+          if (Number(customer.durationMonths) !== Number(plan.count)) {
+            verificationErrors.push(`${plan.name}: مدة التقسيط لا تطابق الخطة`);
+          }
+          if (customer.nextDueDate !== plan.expectedNextDueDate) {
+            verificationErrors.push(`${plan.name}: تاريخ الاستحقاق القادم لا يطابق الجدول بعد التحديث`);
+          }
+          if (plan.manual) {
+            const verifiedDownPayment = Number(customer.downPayment ?? parseDownPaymentAmount(customer.paidDescription)) || 0;
+            if (!moneyApprox(verifiedDownPayment, plan.downPayment) ||
+                !moneyApprox(Number(customer.totalAmount) + verifiedDownPayment, plan.grossTotal)) {
+              verificationErrors.push(`${plan.name}: سعر المكنة أو المقدم لا يطابق الأرقام المدخلة`);
+            }
+          }
           const schedule = buildCustomerSchedule(customer);
+          if (schedule.length !== plan.expectedSchedule.length) {
+            verificationErrors.push(`${plan.name}: عدد مواعيد الأقساط لا يطابق مدة التقسيط`);
+          }
           plan.expectedSchedule.forEach((wanted, index) => {
             const current = schedule[index];
-            if (!current || Boolean(current.paid) !== Boolean(wanted.paid) ||
-                !repairApprox(current.paid_amount || 0, wanted.paid_amount || 0)) {
-              verificationErrors.push(`${plan.name}: قسط رقم ${index + 1} في الجدول لا يطابق المدفوع الصحيح`);
+            if (!current || current.date !== wanted.date ||
+                Boolean(current.paid) !== Boolean(wanted.paid) ||
+                !moneyApprox(current.paid_amount || 0, wanted.paid_amount || 0) ||
+                !moneyApprox(current.partial_remaining || 0, wanted.partial_remaining || 0) ||
+                (current.expected_date || null) !== (wanted.expected_date || null)) {
+              verificationErrors.push(`${plan.name}: قسط رقم ${index + 1} في الجدول لا يطابق المدفوع والموعد الصحيحين`);
             }
           });
           if (plan.knownKey) {
@@ -6932,16 +6981,21 @@
                 ? `${month}-${String(plan.knownDueDay).padStart(2, '0')}`
                 : null;
               if (!entry || (expectedDate && entry.date !== expectedDate) || !entry.paid ||
-                  !repairApprox(entry.paid_amount || 0, plan.correctMonthly)) {
+                  !moneyApprox(entry.paid_amount || 0, plan.correctMonthly)) {
                 verificationErrors.push(`${plan.name}: قسط ${month} ليس مدفوعًا كاملًا ${plan.correctMonthly.toLocaleString()} ج.م${plan.knownDueDay ? ` يوم ${plan.knownDueDay}` : ''}`);
               }
             }
             if (plan.knownPartialMonth) {
               const partial = schedule.find((entry) => String(entry.date).slice(0, 7) === plan.knownPartialMonth);
-              if (!partial || partial.paid ||
-                  !repairApprox(partial.paid_amount || 0, plan.knownPartialPaidAmount) ||
-                  partial.expected_date !== plan.knownPartialExpectedDate) {
-                verificationErrors.push(`${plan.name}: قسط ${plan.knownPartialMonth} ليس مدفوعًا منه ${plan.knownPartialPaidAmount.toLocaleString()} ج.م فقط مع متبقي مستحق ${plan.knownPartialExpectedDate}`);
+              const partialMatches = plan.knownPartialCompleted
+                ? Boolean(partial?.paid) && moneyApprox(partial?.paid_amount || 0, plan.correctMonthly)
+                : Boolean(partial) && !partial.paid &&
+                  moneyApprox(partial.paid_amount || 0, plan.knownPartialPaidAmount) &&
+                  partial.expected_date === plan.knownPartialExpectedDate;
+              if (!partialMatches) {
+                verificationErrors.push(plan.knownPartialCompleted
+                  ? `${plan.name}: قسط ${plan.knownPartialMonth} ليس مدفوعًا كاملًا ${plan.correctMonthly.toLocaleString()} ج.م`
+                  : `${plan.name}: قسط ${plan.knownPartialMonth} ليس مدفوعًا منه ${plan.knownPartialPaidAmount.toLocaleString()} ج.م مع متبقي مستحق ${plan.knownPartialExpectedDate}`);
               }
             }
           }
@@ -6953,72 +7007,562 @@
               plan.stage = 'verify_failed';
             }
           });
-          repairWriteJournal(journal);
+          targetedCorrectionWriteJournal(journal);
           throw new Error(verificationErrors.join('؛ '));
         }
 
-        repairClearJournal();
-        hideInstallmentRepairProgress();
+        targetedCorrectionClearJournal();
+        hideTargetedInstallmentCorrectionProgress();
         renderAll(false);
-        const names = plans.map((plan) => plan.name).join('، ');
+        const details = plans.map((plan) => plan.manual
+          ? `${plan.name}: سعر المكنة ${Number(plan.grossTotal).toLocaleString()} ج.م، المقدم ${Number(plan.downPayment).toLocaleString()} ج.م، إجمالي التقسيط ${plan.correctTotal.toLocaleString()} ج.م، القسط ${plan.correctMonthly.toLocaleString()} ج.م، المسدد ${Number(plan.expectedPaidAmount || 0).toLocaleString()} ج.م، المتبقي ${plan.expectedRemainingAmount.toLocaleString()} ج.م`
+          : `${plan.name}: القسط ${plan.correctMonthly.toLocaleString()} ج.م، الإجمالي ${plan.correctTotal.toLocaleString()} ج.م، المسدد ${Number(plan.expectedPaidAmount || 0).toLocaleString()} ج.م، المتبقي ${plan.expectedRemainingAmount.toLocaleString()} ج.م`
+        ).join('؛ ');
         notifyCloud(
-          'تم إصلاح قسمة الأقساط',
-          `تم تصحيح ${plans.length} عميل: ${names}. لن يظهر فرق القسط كزيادة مرحلة للقسط التالي.`,
+          plans.some((plan) => plan.manual) ? 'تم إصلاح حساب العميل' : 'تم تحديث بيانات الأقساط',
+          `${details}. المسدد + المتبقي = إجمالي التقسيط، ولن يترحل فرق قسط لقسط آخر.`,
           'success'
         );
+        return true;
       } catch (error) {
-        hideInstallmentRepairProgress();
+        hideTargetedInstallmentCorrectionProgress();
         await loadCloudData({ force: true }).catch(() => {});
         renderAll(false);
         notifyCloud(
-          'توقف إصلاح الأقساط',
-          `${error.message || 'حدث خطأ أثناء الإصلاح.'} تم حفظ خطة الإصلاح على هذا الجهاز، ويمكنك استكمالها من زر فحص وإصلاح قسمة الأقساط دون تكرار الدفعات المسجلة.`,
+          'توقف تحديث بيانات الأقساط',
+          `${error.message || 'حدث خطأ أثناء التحديث.'} تم حفظ خطة التحديث على هذا الجهاز، وسيتم استكمالها تلقائيًا عند تسجيل الدخول مرة أخرى دون تكرار الدفعات المسجلة.`,
           'error'
         );
+        return false;
       } finally {
-        installmentRepairInProgress = false;
+        targetedInstallmentCorrectionInProgress = false;
         if (currentUser && !realtimeChannel) subscribeRealtime();
       }
     }
-    async function checkInstallmentRepair({ manual = false } = {}) {
-      if (!supabaseClient || !currentUser || installmentRepairInProgress) return;
-      if (!manual && installmentRepairCheckedForUserId === currentUser.id) return;
-      installmentRepairCheckedForUserId = currentUser.id;
+    function targetedInstallmentCorrectionDoneKey() {
+      return currentUser ? `${TARGETED_INSTALLMENT_CORRECTION_DONE_PREFIX}${currentUser.id}` : null;
+    }
+    function targetedInstallmentCorrectionIsDone() {
+      const key = targetedInstallmentCorrectionDoneKey();
+      try { return Boolean(key && localStorage.getItem(key)); } catch (_) { return false; }
+    }
+    function markTargetedInstallmentCorrectionDone(customerIds) {
+      const key = targetedInstallmentCorrectionDoneKey();
+      if (!key) return;
+      try {
+        localStorage.setItem(key, JSON.stringify({
+          doneAt: new Date().toISOString(),
+          customerIds: customerIds || []
+        }));
+      } catch (_) {}
+    }
+    async function runTargetedInstallmentCorrection(attempt = 0) {
+      if (!supabaseClient || !currentUser || targetedInstallmentCorrectionInProgress) return;
+      if (targetedInstallmentCorrectionCheckedForUserId === currentUser.id) return;
       if (pendingCountForCurrentUser() > 0) {
-        if (manual) notifyCloud('انتظر اكتمال المزامنة', 'يوجد عمليات لم تُرفع إلى السحابة بعد، لذلك لم يتم فحص الأقساط الآن.', 'warning');
-        return;
-      }
-      let journal = repairReadJournal();
-      if (journal?.plans?.some((plan) => repairIsExcludedCustomer(plan.name))) {
-        journal.plans = journal.plans.filter((plan) => !repairIsExcludedCustomer(plan.name));
-        if (journal.plans.length) repairWriteJournal(journal);
-        else { repairClearJournal(); journal = null; }
-      }
-      if (journal?.plans?.some((plan) => !plan.done)) {
-        showInstallmentRepairModal(journal.plans, { resume: true });
-        return;
-      }
-      if (journal) repairClearJournal();
-      const missingKnownNames = KNOWN_INSTALLMENT_REPAIRS
-        .filter((spec) => !store.data.customers.some((customer) => repairKnownSpec(customer)?.key === spec.key))
-        .map((spec) => spec.name);
-      const plans = store.data.customers
-        .map((customer) => repairBuildPlan(customer))
-        .filter(Boolean)
-        .sort((a, b) => Number(Boolean(b.knownKey)) - Number(Boolean(a.knownKey)) || a.name.localeCompare(b.name, 'ar'));
-      if (!plans.length) {
-        if (manual) {
+        if (attempt < 20) {
+          setTimeout(() => runTargetedInstallmentCorrection(attempt + 1), 3000);
+        } else {
+          targetedInstallmentCorrectionCheckedForUserId = currentUser.id;
           notifyCloud(
-            missingKnownNames.length ? 'لم يتم العثور على بعض العملاء' : 'الأقساط سليمة',
-            missingKnownNames.length
-              ? `لا يوجد عميل عنده مشكلة قسمة القسط، لكن لم يتم العثور في البيانات المحملة على: ${missingKnownNames.join('، ')}.`
-              : 'لا يوجد عميل عنده مشكلة قسمة القسط أو ترحيل فرق القسط لقسط آخر، والحالات المؤكدة سليمة.',
-            missingKnownNames.length ? 'warning' : 'success'
+            'تحديث بيانات مازن وسعيد مؤجل',
+            'لسه فيه عمليات لم تُرفع إلى السحابة. سيتم التحديث تلقائيًا عند تسجيل الدخول مرة أخرى بعد اكتمال المزامنة.',
+            'warning'
           );
         }
         return;
       }
-      showInstallmentRepairModal(plans, { resume: false, missingKnownNames });
+      targetedInstallmentCorrectionCheckedForUserId = currentUser.id;
+
+      // استكمال أي عملية بدأت قبل إلغاء الخيار، حتى لا تبقى دفعات معكوسة دون إعادة تسجيل.
+      let journal = targetedCorrectionReadJournal();
+      if (journal?.plans?.some((plan) => targetedCorrectionIsExcludedCustomer(plan.name))) {
+        journal.plans = journal.plans.filter((plan) => !targetedCorrectionIsExcludedCustomer(plan.name));
+        if (journal.plans.length) targetedCorrectionWriteJournal(journal);
+        else { targetedCorrectionClearJournal(); journal = null; }
+      }
+      let resumedTargetedKeys = new Set();
+      if (journal?.plans?.some((plan) => !plan.done)) {
+        resumedTargetedKeys = new Set(journal.plans
+          .filter((plan) => !plan.done && plan.knownKey)
+          .map((plan) => plan.knownKey));
+        const resumed = await applyTargetedInstallmentCorrectionPlans(
+          journal.plans.filter((plan) => !plan.done),
+          true
+        );
+        if (!resumed) return;
+      } else if (journal) {
+        targetedCorrectionClearJournal();
+      }
+      if (targetedInstallmentCorrectionIsDone()) return;
+
+      const matchedCustomers = [];
+      const problems = [];
+      for (const spec of TARGETED_INSTALLMENT_CUSTOMERS) {
+        const matches = store.data.customers.filter((customer) => targetedCustomerSpec(customer)?.key === spec.key);
+        if (matches.length === 1) {
+          matchedCustomers.push(matches[0]);
+        } else if (!matches.length) {
+          problems.push(`لم يتم العثور على ${spec.name} في البيانات المحملة`);
+        } else {
+          problems.push(`يوجد أكثر من عميل باسم يبدأ بـ${spec.name}، لذلك لن يتم تغيير أي منهم تلقائيًا`);
+        }
+      }
+      if (problems.length) {
+        notifyCloud('تعذر تحديث بيانات الأقساط', `${problems.join('؛ ')}. تأكد من الأسماء المسجلة في النظام.`, 'error');
+        return;
+      }
+
+      const plans = matchedCustomers.map((customer) => targetedCorrectionBuildPlan(customer)).filter(Boolean);
+      const blockedPlans = plans.filter((plan) => plan.blockedReason);
+      const runnablePlans = plans.filter((plan) => !plan.blockedReason);
+      if (!plans.length) {
+        markTargetedInstallmentCorrectionDone(matchedCustomers.map((customer) => customer.id));
+        const details = matchedCustomers.map((customer) => {
+          const paidTotal = roundMoney((customer.history || [])
+            .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0));
+          return `${customer.name}: القسط ${Number(customer.monthlyAmount).toLocaleString()} ج.م، الإجمالي ${Number(customer.totalAmount).toLocaleString()} ج.م، المسدد ${paidTotal.toLocaleString()} ج.م، المتبقي ${Number(customer.remainingAmount).toLocaleString()} ج.م`;
+        }).join('؛ ');
+        if (!TARGETED_INSTALLMENT_CUSTOMERS.every((spec) => resumedTargetedKeys.has(spec.key))) {
+          notifyCloud('بيانات مازن وسعيد سليمة', `${details}. المسدد + المتبقي = الإجمالي.`, 'success');
+        }
+        return;
+      }
+
+      let applied = true;
+      if (runnablePlans.length) {
+        applied = await applyTargetedInstallmentCorrectionPlans(runnablePlans, false);
+      }
+      if (blockedPlans.length) {
+        notifyCloud(
+          'تعذر تحديث أحد العميلين',
+          blockedPlans.map((plan) => plan.blockedReason).join('؛ '),
+          'error'
+        );
+        return;
+      }
+      if (applied) {
+        markTargetedInstallmentCorrectionDone(matchedCustomers.map((customer) => customer.id));
+      }
+    }
+
+
+    // ================= إصلاح حساب عميل يدويًا =================
+    // خيار لكل عميل على حدة: صاحب المعرض يكتب سعر المكنة والمقدم وإجمالي
+    // التقسيط والقط والمدة والمسدد والمتبقي، فيُعاد بناء الجدول وسجل الدفعات
+    // على الأرقام دي بعد معاينة وتأكيد. لا يوجد فحص عام لكل العملاء.
+    function manualRepairNumber(id) {
+      const value = parseFloat(document.getElementById(id)?.value);
+      return Number.isFinite(value) ? roundMoney(value) : NaN;
+    }
+    function setManualRepairNumber(id, value) {
+      const field = document.getElementById(id);
+      if (field) field.value = Number.isFinite(value) ? String(roundMoney(value)) : '';
+    }
+    function manualRepairValuesFromForm() {
+      return {
+        grossTotal: manualRepairNumber('manualRepairGrossTotal'),
+        downPayment: manualRepairNumber('manualRepairDownPayment'),
+        financedTotal: manualRepairNumber('manualRepairFinancedTotal'),
+        monthlyAmount: manualRepairNumber('manualRepairMonthly'),
+        durationMonths: Number(document.getElementById('manualRepairDurationMonths')?.value),
+        firstDueDate: document.getElementById('manualRepairFirstDueDate')?.value || '',
+        paidAmount: manualRepairNumber('manualRepairPaidAmount'),
+        remainingAmount: manualRepairNumber('manualRepairRemainingAmount'),
+        partialExpectedDate: document.getElementById('manualRepairPartialExpectedDate')?.value || ''
+      };
+    }
+    function manualRepairAllocation(values) {
+      const schedule = [];
+      let leftToAllocate = values.paidAmount;
+      for (let index = 0; index < values.durationMonths; index += 1) {
+        const date = addMonthsToDateText(values.firstDueDate, index);
+        const fullAmount = installmentFullAmountForDuration(
+          values.financedTotal, values.monthlyAmount, index, values.durationMonths
+        );
+        const paidAmount = roundMoney(Math.min(Math.max(leftToAllocate, 0), fullAmount));
+        leftToAllocate = roundMoney(leftToAllocate - paidAmount);
+        const entry = {
+          raw: date,
+          date,
+          paid: paidAmount >= fullAmount - 0.005,
+          paid_amount: paidAmount
+        };
+        if (!entry.paid && paidAmount > 0) {
+          entry.partial_remaining = roundMoney(fullAmount - paidAmount);
+          if (values.partialExpectedDate) entry.expected_date = values.partialExpectedDate;
+        }
+        schedule.push(entry);
+      }
+      const paidCount = schedule.filter((entry) => entry.paid).length;
+      const partialEntry = schedule.find((entry) => !entry.paid && entry.paid_amount > 0) || null;
+      const firstUnpaid = schedule.find((entry) => !entry.paid) || null;
+      return {
+        schedule,
+        paidCount,
+        remainingCount: values.remainingAmount <= 0.005 ? 0 : values.durationMonths - paidCount,
+        partialEntry,
+        nextDueDate: firstUnpaid?.date || schedule[schedule.length - 1]?.date || '',
+        lastInstallmentAmount: installmentFullAmountForDuration(
+          values.financedTotal, values.monthlyAmount, values.durationMonths - 1, values.durationMonths
+        )
+      };
+    }
+    function validateManualCustomerRepairValues(values) {
+      const numbers = [
+        values.grossTotal, values.downPayment, values.financedTotal,
+        values.monthlyAmount, values.paidAmount, values.remainingAmount
+      ];
+      if (numbers.some((value) => !Number.isFinite(value))) return 'اكتب كل المبالغ بأرقام صحيحة.';
+      if (!(values.grossTotal > 0)) return 'إجمالي سعر المكنة لازم يكون أكبر من صفر.';
+      if (values.downPayment < 0) return 'المقدم لا يمكن أن يكون أقل من صفر.';
+      if (!(values.financedTotal > 0)) return 'إجمالي مبلغ التقسيط لازم يكون أكبر من صفر.';
+      if (!moneyApprox(values.grossTotal, values.downPayment + values.financedTotal)) {
+        return 'سعر المكنة لازم يساوي المقدم + إجمالي التقسيط.';
+      }
+      if (!(values.monthlyAmount > 0)) return 'القسط الشهري لازم يكون أكبر من صفر.';
+      if (!Number.isInteger(values.durationMonths) || values.durationMonths < 1 || values.durationMonths > 60) {
+        return 'مدة التقسيط لازم تكون عدد شهور صحيح من 1 إلى 60.';
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(values.firstDueDate)) return 'اكتب تاريخ أول قسط في الجدول.';
+      if (values.paidAmount < 0 || values.remainingAmount < 0) return 'المسدد والمتبقي لا يمكن أن يكونا أقل من صفر.';
+      if (!moneyApprox(values.paidAmount + values.remainingAmount, values.financedTotal)) {
+        return 'المسدد + المتبقي لازم يساوي إجمالي مبلغ التقسيط.';
+      }
+      const lastAmount = installmentFullAmountForDuration(
+        values.financedTotal, values.monthlyAmount, values.durationMonths - 1, values.durationMonths
+      );
+      if (!(lastAmount > 0.005)) {
+        return 'القسط × المدة أكبر من إجمالي التقسيط، فآخر قسط هيطلع صفر أو أقل. راجع القسط أو الإجمالي أو المدة.';
+      }
+      if (values.durationMonths === 1 && !moneyApprox(values.monthlyAmount, values.financedTotal)) {
+        return 'لو المدة شهر واحد، القسط لازم يساوي إجمالي مبلغ التقسيط.';
+      }
+      const allocation = manualRepairAllocation(values);
+      if (values.partialExpectedDate && !/^\d{4}-\d{2}-\d{2}$/.test(values.partialExpectedDate)) {
+        return 'تاريخ استحقاق باقي القسط الجزئي غير صحيح.';
+      }
+      if (allocation.partialEntry && values.partialExpectedDate &&
+          values.partialExpectedDate < allocation.partialEntry.date) {
+        return 'تاريخ استحقاق باقي القسط الجزئي لا يمكن أن يكون قبل تاريخ القسط نفسه.';
+      }
+      return '';
+    }
+    function updateManualCustomerRepairPreview(source = '') {
+      const values = manualRepairValuesFromForm();
+      if (source === 'gross' || source === 'down') {
+        values.financedTotal = roundMoney(values.grossTotal - values.downPayment);
+        setManualRepairNumber('manualRepairFinancedTotal', values.financedTotal);
+        values.remainingAmount = roundMoney(values.financedTotal - values.paidAmount);
+        setManualRepairNumber('manualRepairRemainingAmount', values.remainingAmount);
+      } else if (source === 'financed') {
+        values.downPayment = roundMoney(values.grossTotal - values.financedTotal);
+        setManualRepairNumber('manualRepairDownPayment', values.downPayment);
+        values.remainingAmount = roundMoney(values.financedTotal - values.paidAmount);
+        setManualRepairNumber('manualRepairRemainingAmount', values.remainingAmount);
+      } else if (source === 'paid') {
+        values.remainingAmount = roundMoney(values.financedTotal - values.paidAmount);
+        setManualRepairNumber('manualRepairRemainingAmount', values.remainingAmount);
+      } else if (source === 'remaining') {
+        values.paidAmount = roundMoney(values.financedTotal - values.remainingAmount);
+        setManualRepairNumber('manualRepairPaidAmount', values.paidAmount);
+      }
+
+      const preview = document.getElementById('manualRepairPreview');
+      const errorBox = document.getElementById('manualRepairError');
+      const error = validateManualCustomerRepairValues(values);
+      if (errorBox) {
+        errorBox.textContent = error;
+        errorBox.classList.toggle('hidden', !error);
+      }
+      if (!preview) return;
+      if (error) {
+        preview.textContent = 'راجع الأرقام اللي فوق، والمعاينة هتظهر هنا قبل التنفيذ.';
+        return;
+      }
+      const allocation = manualRepairAllocation(values);
+      const lines = [
+        `سعر المكنة ${values.grossTotal.toLocaleString()} ج.م = مقدم ${values.downPayment.toLocaleString()} ج.م + إجمالي تقسيط ${values.financedTotal.toLocaleString()} ج.م`,
+        `القسط ${values.monthlyAmount.toLocaleString()} ج.م × ${values.durationMonths} شهر، أول قسط ${values.firstDueDate}`,
+        `المسدد ${values.paidAmount.toLocaleString()} ج.م + المتبقي ${values.remainingAmount.toLocaleString()} ج.م = ${values.financedTotal.toLocaleString()} ج.م`,
+        `أقساط كاملة مدفوعة: ${allocation.paidCount} من ${values.durationMonths}، وباقي أقساط: ${allocation.remainingCount}`,
+        values.remainingAmount <= 0.005
+          ? 'الحساب هيتقفل كمكتمل السداد.'
+          : `القسط القادم: ${allocation.nextDueDate}`
+      ];
+      if (allocation.partialEntry) {
+        lines.push(
+          `فيه قسط جزئي بتاريخ ${allocation.partialEntry.date}: مدفوع منه ${allocation.partialEntry.paid_amount.toLocaleString()} ج.م، ومتبقي منه ${allocation.partialEntry.partial_remaining.toLocaleString()} ج.م${values.partialExpectedDate ? `، مستحق ${values.partialExpectedDate}` : ''}.`
+        );
+      }
+      if (!moneyApprox(allocation.lastInstallmentAmount, values.monthlyAmount)) {
+        lines.push(
+          `تنبيه: آخر قسط هيكون ${allocation.lastInstallmentAmount.toLocaleString()} ج.م بدل ${values.monthlyAmount.toLocaleString()} ج.م، لأن القسط × المدة لا يساوي إجمالي التقسيط بالظبط.`
+        );
+      }
+      preview.textContent = lines.join('\n');
+    }
+    function calculateManualRepairMonthlyFromTotal() {
+      const values = manualRepairValuesFromForm();
+      if (!(values.financedTotal > 0) || !(values.durationMonths > 0)) {
+        return validationError('اكتب إجمالي التقسيط والمدة الأول.');
+      }
+      setManualRepairNumber('manualRepairMonthly', values.financedTotal / values.durationMonths);
+      updateManualCustomerRepairPreview('monthly');
+    }
+    function calculateManualRepairTotalFromMonthly() {
+      const values = manualRepairValuesFromForm();
+      if (!(values.monthlyAmount > 0) || !(values.durationMonths > 0)) {
+        return validationError('اكتب القسط الشهري والمدة الأول.');
+      }
+      values.financedTotal = roundMoney(values.monthlyAmount * values.durationMonths);
+      values.grossTotal = roundMoney(values.downPayment + values.financedTotal);
+      values.remainingAmount = roundMoney(values.financedTotal - values.paidAmount);
+      setManualRepairNumber('manualRepairFinancedTotal', values.financedTotal);
+      setManualRepairNumber('manualRepairGrossTotal', values.grossTotal);
+      setManualRepairNumber('manualRepairRemainingAmount', values.remainingAmount);
+      updateManualCustomerRepairPreview('financed');
+    }
+    function openManualCustomerRepairModal(custId) {
+      const cust = store.data.customers.find((c) => c.id === custId);
+      if (!cust) return;
+      if (targetedCorrectionIsExcludedCustomer(cust)) {
+        notifyCloud('إصلاح غير متاح لهذا العميل', 'التعامل مع فادي مختلف، فهو مستثنى من خيار الإصلاح زي ما طلبت قبل كده.', 'warning');
+        return;
+      }
+      const schedule = buildCustomerSchedule(cust);
+      const downPayment = Number(cust.downPayment ?? parseDownPaymentAmount(cust.paidDescription)) || 0;
+      const paidAmount = roundMoney((cust.history || [])
+        .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0));
+      const partial = partialInstallmentInfo(cust);
+      document.getElementById('manualRepairCustId').value = cust.id;
+      document.getElementById('manualRepairCustomerName').innerText = cust.name;
+      setManualRepairNumber('manualRepairGrossTotal', Number(cust.totalAmount) + downPayment);
+      setManualRepairNumber('manualRepairDownPayment', downPayment);
+      setManualRepairNumber('manualRepairFinancedTotal', cust.totalAmount);
+      setManualRepairNumber('manualRepairMonthly', cust.monthlyAmount);
+      document.getElementById('manualRepairDurationMonths').value =
+        Number(cust.durationMonths) || schedule.length || 12;
+      document.getElementById('manualRepairFirstDueDate').value =
+        schedule[0]?.date || cust.nextDueDate || '';
+      setManualRepairNumber('manualRepairPaidAmount', paidAmount);
+      setManualRepairNumber('manualRepairRemainingAmount', Number(cust.totalAmount) - paidAmount);
+      document.getElementById('manualRepairPartialExpectedDate').value = partial?.expectedDate || '';
+      document.getElementById('manualCustomerRepairModal').classList.remove('hidden');
+      updateManualCustomerRepairPreview('open');
+      const preview = document.getElementById('manualRepairPreview');
+      if (preview && !moneyApprox(cust.remainingAmount, Number(cust.totalAmount) - paidAmount)) {
+        preview.textContent += `\nتنبيه: المتبقي المسجل حاليًا ${Number(cust.remainingAmount).toLocaleString()} ج.م، لكن إجمالي التقسيط - المسدد من سجل الدفعات = ${(Number(cust.totalAmount) - paidAmount).toLocaleString()} ج.م. راجع الرقمين قبل التنفيذ.`;
+      }
+    }
+    function closeManualCustomerRepairModal() {
+      document.getElementById('manualCustomerRepairModal')?.classList.add('hidden');
+    }
+    function buildManualCustomerRepairPlan(customer, rawValues) {
+      if (!customer || targetedCorrectionIsExcludedCustomer(customer)) return null;
+      const values = {
+        grossTotal: roundMoney(rawValues?.grossTotal),
+        downPayment: roundMoney(rawValues?.downPayment),
+        financedTotal: roundMoney(rawValues?.financedTotal),
+        monthlyAmount: roundMoney(rawValues?.monthlyAmount),
+        durationMonths: Number(rawValues?.durationMonths),
+        firstDueDate: String(rawValues?.firstDueDate || ''),
+        paidAmount: roundMoney(rawValues?.paidAmount),
+        remainingAmount: roundMoney(rawValues?.remainingAmount),
+        partialExpectedDate: String(rawValues?.partialExpectedDate || '')
+      };
+      const validationErrorText = validateManualCustomerRepairValues(values);
+      const allocation = validationErrorText ? null : manualRepairAllocation(values);
+      const originalPayments = [...(customer.history || [])].sort((a, b) =>
+        String(a.paidAt || a.createdAt || '').localeCompare(String(b.paidAt || b.createdAt || '')));
+      const expectedSchedule = allocation?.schedule || [];
+      const resetSchedule = expectedSchedule.map((entry) => ({
+        raw: entry.date, date: entry.date, paid: false, paid_amount: 0
+      }));
+      const paymentsToRecord = expectedSchedule
+        .map((entry, index) => ({ entry, index }))
+        .filter(({ entry }) => entry.paid_amount > 0.005)
+        .map(({ entry, index }) => {
+          const related = originalPayments.filter((payment) =>
+            (Array.isArray(payment.allocation) && payment.allocation.some((item) =>
+              Number(item.index) === index + 1 || item.date === entry.date)) ||
+            String(payment.targetDueDate || '').slice(0, 7) === entry.date.slice(0, 7));
+          const latestRelated = related[related.length - 1];
+          return {
+            sourcePaymentId: latestRelated?.id || null,
+            amount: roundMoney(entry.paid_amount),
+            paidAt: latestRelated?.paidAt || latestRelated?.createdAt ||
+              targetedCorrectionPaidAtIso(entry.date),
+            targetDueDate: entry.date,
+            expectedRemainingDate: entry.paid ? null : (values.partialExpectedDate || null),
+            clientMutationId: newId()
+          };
+        });
+
+      const originalPaidTotal = roundMoney(originalPayments
+        .reduce((sum, payment) => sum + (Number(payment.paidAmount) || 0), 0));
+      const currentSchedule = buildCustomerSchedule(customer);
+      const currentDownPayment = Number(customer.downPayment ?? parseDownPaymentAmount(customer.paidDescription)) || 0;
+      const scheduleMismatch = currentSchedule.length !== expectedSchedule.length ||
+        expectedSchedule.some((wanted, index) => {
+          const current = currentSchedule[index];
+          return !current || current.date !== wanted.date ||
+            Boolean(current.paid) !== Boolean(wanted.paid) ||
+            !moneyApprox(installmentEntryPaidAmount(customer, current, index, currentSchedule.length), wanted.paid_amount || 0) ||
+            !moneyApprox(current.partial_remaining || 0, wanted.partial_remaining || 0) ||
+            (current.expected_date || null) !== (wanted.expected_date || null);
+        });
+      const historyShapeMismatch = originalPayments.length !== paymentsToRecord.length ||
+        paymentsToRecord.some((wanted, index) => {
+          const current = originalPayments[index];
+          return !current || !moneyApprox(current.paidAmount, wanted.amount) ||
+            String(current.targetDueDate || current.allocation?.[0]?.date || '') !== wanted.targetDueDate ||
+            (current.expectedRemainingDate || null) !== (wanted.expectedRemainingDate || null);
+        });
+      let allocationMismatch = false;
+      if (!validationErrorText && originalPayments.length) {
+        const simulated = targetedCorrectionSimulate(
+          values.financedTotal,
+          values.monthlyAmount,
+          resetSchedule,
+          originalPayments.map((payment) => ({
+            amount: roundMoney(payment.paidAmount),
+            targetDueDate: payment.targetDueDate || payment.allocation?.[0]?.date || null,
+            expectedRemainingDate: payment.expectedRemainingDate || null
+          }))
+        );
+        originalPayments.forEach((payment, paymentIndex) => {
+          const wanted = simulated.paymentResults[paymentIndex];
+          if (!wanted || !moneyApprox(payment.installmentRemainingAmount || 0, wanted.partialRemaining)) {
+            allocationMismatch = true;
+            return;
+          }
+          const currentAllocation = Array.isArray(payment.allocation) ? payment.allocation : [];
+          if (currentAllocation.length !== wanted.allocation.length) {
+            allocationMismatch = true;
+            return;
+          }
+          currentAllocation.forEach((item, allocationIndex) => {
+            const wantedItem = wanted.allocation[allocationIndex];
+            if (!wantedItem || Number(item.index) !== Number(wantedItem.index) ||
+                item.date !== wantedItem.date || !moneyApprox(item.amount, wantedItem.amount) ||
+                Boolean(item.after_paid) !== Boolean(wantedItem.after_paid) ||
+                !moneyApprox(item.after_paid_amount, wantedItem.after_paid_amount) ||
+                !moneyApprox(item.remaining_after, wantedItem.remaining_after)) {
+              allocationMismatch = true;
+            }
+          });
+        });
+      }
+      const contractMismatch = !moneyApprox(customer.monthlyAmount, values.monthlyAmount) ||
+        !moneyApprox(customer.totalAmount, values.financedTotal) ||
+        Number(customer.durationMonths) !== values.durationMonths ||
+        !moneyApprox(currentDownPayment, values.downPayment) ||
+        customer.nextDueDate !== allocation?.nextDueDate;
+      const balanceMismatch = !moneyApprox(originalPaidTotal, values.paidAmount) ||
+        !moneyApprox(customer.remainingAmount, values.remainingAmount);
+      const needsPaymentRebuild = historyShapeMismatch || allocationMismatch || balanceMismatch;
+      if (!validationErrorText && !contractMismatch && !scheduleMismatch && !needsPaymentRebuild) return null;
+
+      return {
+        customerId: customer.id,
+        name: customer.name,
+        manual: true,
+        manualValues: values,
+        grossTotal: values.grossTotal,
+        downPayment: values.downPayment,
+        paidDescription: values.downPayment > 0
+          ? `مقدم مدفوع: ${values.downPayment} ج.م`
+          : (String(customer.paidDescription || '').includes('مقدم') ? '' : (customer.paidDescription || '')),
+        durationText: `${values.durationMonths} شهر`,
+        knownKey: null,
+        knownName: null,
+        knownSummary: null,
+        knownDueDay: null,
+        knownPaidMonths: [],
+        knownPartialMonth: null,
+        knownPartialPaidAmount: 0,
+        knownPartialCompleted: false,
+        knownPartialExpectedDate: null,
+        count: values.durationMonths,
+        oldMonthly: roundMoney(customer.monthlyAmount),
+        correctMonthly: values.monthlyAmount,
+        oldTotal: roundMoney(customer.totalAmount),
+        correctTotal: values.financedTotal,
+        reasons: [
+          `إصلاح يدوي: سعر المكنة ${values.grossTotal.toLocaleString()} ج.م، المقدم ${values.downPayment.toLocaleString()} ج.م، إجمالي التقسيط ${values.financedTotal.toLocaleString()} ج.م، القسط ${values.monthlyAmount.toLocaleString()} ج.م، المسدد ${values.paidAmount.toLocaleString()} ج.م، المتبقي ${values.remainingAmount.toLocaleString()} ج.م.`
+        ],
+        blockedReason: validationErrorText,
+        needsPaymentRebuild,
+        originalPayments: originalPayments.map((payment) => ({
+          id: payment.id,
+          clientMutationId: payment.clientMutationId || null,
+          paidAmount: roundMoney(payment.paidAmount),
+          paidAt: payment.paidAt || payment.createdAt || null,
+          targetDueDate: payment.targetDueDate || payment.allocation?.[0]?.date || null,
+          expectedRemainingDate: payment.expectedRemainingDate || null
+        })),
+        paymentsToRecord,
+        resetSchedule,
+        expectedSchedule,
+        expectedNextDueDate: allocation?.nextDueDate || '',
+        expectedPaidAmount: values.paidAmount,
+        expectedRemainingAmount: values.remainingAmount,
+        partialEntry: allocation?.partialEntry ? {
+          date: allocation.partialEntry.date,
+          paidAmount: allocation.partialEntry.paid_amount,
+          expectedDate: allocation.partialEntry.expected_date || null
+        } : null,
+        stage: needsPaymentRebuild ? 'pending' : 'finalizing',
+        reversedPaymentIds: [],
+        recordedPaymentIndexes: [],
+        done: false
+      };
+    }
+    async function handleManualCustomerRepairSubmit(event) {
+      event.preventDefault();
+      const customerId = document.getElementById('manualRepairCustId').value;
+      const customer = store.data.customers.find((c) => c.id === customerId);
+      if (!customer) return validationError('لم يتم العثور على العميل في البيانات المحملة.');
+      if (targetedCorrectionIsExcludedCustomer(customer)) {
+        return validationError('التعامل مع فادي مختلف، فهو مستثنى من خيار الإصلاح.');
+      }
+      if (targetedInstallmentCorrectionInProgress) {
+        return validationError('فيه تحديث أقساط شغال دلوقتي، استنى لما يخلص.');
+      }
+      if (pendingCountForCurrentUser() > 0) {
+        return validationError('لسه فيه عمليات لم تُرفع إلى السحابة. استنى اكتمال المزامنة ثم نفذ الإصلاح.');
+      }
+      const values = manualRepairValuesFromForm();
+      const error = validateManualCustomerRepairValues(values);
+      updateManualCustomerRepairPreview('open');
+      if (error) return validationError(error);
+      const plan = buildManualCustomerRepairPlan(customer, values);
+      if (!plan) {
+        closeManualCustomerRepairModal();
+        notifyCloud('حساب العميل سليم', 'الأرقام المدخلة مطابقة للمسجل حاليًا، فلا يوجد ما يحتاج تغييرًا.', 'success');
+        return;
+      }
+      if (plan.blockedReason) return validationError(plan.blockedReason);
+      const allocation = manualRepairAllocation(values);
+      const message = [
+        `هتصلح حساب ${customer.name} بالأرقام دي:`,
+        `سعر المكنة ${values.grossTotal.toLocaleString()} ج.م، المقدم ${values.downPayment.toLocaleString()} ج.م، إجمالي التقسيط ${values.financedTotal.toLocaleString()} ج.م.`,
+        `القسط ${values.monthlyAmount.toLocaleString()} ج.م × ${values.durationMonths} شهر، أول قسط ${values.firstDueDate}.`,
+        `المسدد ${values.paidAmount.toLocaleString()} ج.م، المتبقي ${values.remainingAmount.toLocaleString()} ج.م، أقساط كاملة مدفوعة ${allocation.paidCount} وباقي ${allocation.remainingCount}.`,
+        plan.needsPaymentRebuild
+          ? 'سجل الدفعات هيتعاد بناؤه دفعة واحدة لكل قسط مدفوع أو جزئي، مع الحفاظ على تاريخ الدفعة المسجل لنفس القسط قدر الإمكان.'
+          : 'سجل الدفعات الحالي مطابق، فهيتحدث العقد والجدول فقط.',
+        'راجع الأرقام كويس قبل التنفيذ.'
+      ].join('\n');
+      showAppConfirm('تأكيد إصلاح حساب العميل', message, async () => {
+        closeManualCustomerRepairModal();
+        const applied = await applyTargetedInstallmentCorrectionPlans([plan], false);
+        if (applied && currentViewingCustId === customer.id &&
+            !document.getElementById('customerProfileModal')?.classList.contains('hidden')) {
+          openCustomerProfile(customer.id);
+        }
+      }, plan.needsPaymentRebuild, 'تنفيذ الإصلاح');
     }
 
     function removeCustomer(customerId) {
@@ -7140,7 +7684,12 @@
                 <i class="fa-solid fa-money-bill-wave"></i> دفع
               </button>
             ` : '<span class="text-xs font-black text-emerald-400 px-2">خالص</span>'}
-            <button onclick="openEditCustomerModal('${c.id}')" class="text-slate-300 hover:text-cyan-300 p-1.5 rounded-lg transition">
+            ${targetedCorrectionIsExcludedCustomer(c) ? '' : `
+              <button onclick="openManualCustomerRepairModal('${c.id}')" title="إصلاح حساب العميل يدويًا" class="font-black text-xs py-1.5 px-2.5 rounded-lg flex items-center gap-1 transition">
+                <i class="fa-solid fa-screwdriver-wrench"></i> إصلاح
+              </button>
+            `}
+            <button onclick="openEditCustomerModal('${c.id}')" title="تعديل بيانات العميل" class="text-slate-300 hover:text-cyan-300 p-1.5 rounded-lg transition">
               <i class="fa-solid fa-pen-to-square"></i>
             </button>
             <button onclick="removeCustomer('${c.id}')" class="text-slate-400 hover:text-rose-400 p-1.5 rounded-lg transition">
